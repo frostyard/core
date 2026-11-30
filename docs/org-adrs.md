@@ -69,7 +69,8 @@ names what the decision binds in core and where it lives here.
 - [ADR-0075 — Group Dependabot updates and sync skills once a day](adr/0075-batch-routine-pull-requests.md)
   — each entry of core's [dependabot.yml](../.github/dependabot.yml) has 1
   group with `patterns: ["*"]`; `ungroupedEntries` in
-  [test/repository-baseline.test.mjs](../test/repository-baseline.test.mjs)
+  [scripts/lib/dependabot.mjs](../scripts/lib/dependabot.mjs), through
+  [test/repository-baseline.test.mjs](../test/repository-baseline.test.mjs),
   checks it. [sync-skills.yml](../.github/workflows/sync-skills.yml) runs
   once a day and on dispatch, and
   [skills-sync-repo.sh](../scripts/lib/skills-sync-repo.sh) does not push a
@@ -106,7 +107,8 @@ names what the decision binds in core and where it lives here.
 - [ADR-0089 — Run Dependabot version updates monthly, in 1 entry for each ecosystem](adr/0089-run-dependabot-version-updates-monthly-in-one-entry-per-ecosystem.md)
   — each entry of core's [dependabot.yml](../.github/dependabot.yml) runs
   `interval: monthly`, and each ecosystem has 1 entry; `entryGaps` in
-  [test/repository-baseline.test.mjs](../test/repository-baseline.test.mjs)
+  [scripts/lib/dependabot.mjs](../scripts/lib/dependabot.mjs), through
+  [test/repository-baseline.test.mjs](../test/repository-baseline.test.mjs),
   checks it.
 - [ADR-0090 — Scope action pins and check them repository-wide](adr/0090-scope-action-pins-and-check-them-repository-wide.md)
   — row B5 of [test/repository-baseline.test.mjs](../test/repository-baseline.test.mjs)
@@ -121,6 +123,10 @@ names what the decision binds in core and where it lives here.
   [test/repository-baseline.test.mjs](../test/repository-baseline.test.mjs)
   holds core to it, and `npm run check:fleet` checks the enabled
   repositories.
+- [ADR-0092 — Check baseline row B13 in the organization gate](adr/0092-check-baseline-row-b13-in-the-organization-gate.md)
+  — `npm run check:fleet` checks row B13 on core's default branch with
+  `dependabotGaps` in [scripts/lib/dependabot.mjs](../scripts/lib/dependabot.mjs),
+  as on the other enabled repositories.
 
 ## Rows that do not apply to core
 

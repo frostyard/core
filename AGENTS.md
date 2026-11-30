@@ -245,6 +245,11 @@ removed. -->
   `.github/actions/` that uses `claude-code-action` or
   `claude-code-base-action` (row B20,
   [ADR-0091](docs/adr/0091-run-no-claude-code-action-in-frostyard-workflows.md)).
+  It also fails a `.github/dependabot.yml` that is missing or breaks row
+  B13 (monthly only, 1 entry for each ecosystem with a manifest, 1
+  `["*"]` group, no `group-by`), read with the readers in
+  `scripts/lib/dependabot.mjs`, and a git tree it cannot read in full
+  ([ADR-0092](docs/adr/0092-check-baseline-row-b13-in-the-organization-gate.md)).
   It runs as CI's required `fleet-conventions` job, not part of `check`/`verify`;
   run `npm ci` first in the core checkout, then
   `node scripts/check-fleet-conventions.mjs OWNER/REPO...` to check other

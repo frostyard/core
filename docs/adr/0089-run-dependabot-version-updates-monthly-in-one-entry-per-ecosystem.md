@@ -149,3 +149,5 @@ monthly. No other statement of ADR-0071 or ADR-0075 changes.
 - Builds on: [ADR-0071](0071-hold-every-code-repository-to-one-baseline.md),
   [ADR-0075](0075-batch-routine-pull-requests.md),
   [ADR-0040](0040-publish-the-repository-settings-contract.md)
+- Amended in part by: [ADR-0092](0092-check-baseline-row-b13-in-the-organization-gate.md)
+  (`entryGaps` lives in `scripts/lib/dependabot.mjs`; the organization gate checks row B13)

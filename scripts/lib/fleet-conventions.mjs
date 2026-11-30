@@ -3,6 +3,7 @@ import path from "node:path";
 import { parse, parseAllDocuments } from "yaml";
 
 import { ciCoverageGaps, lintGaps, lintScriptPaths, namesMakeCi, runsOnPullRequest } from "./ci-gate.mjs";
+import { dependabotGaps } from "./dependabot.mjs";
 import { triggerEvents } from "./workflow-triggers.mjs";
 
 export const PULL_REQUEST_TARGET_CALLERS = ["risk-paths.yml", "risk-paths-caller.yml"];
@@ -138,7 +139,7 @@ export function summaryLine(results) {
   return `${results.length} repositories checked, ${total} workflow files read`;
 }
 
-const CONTENTS_API = "https://api.github.com/repos";
+const REPOSITORIES_API = "https://api.github.com/repos";
 
 export class FleetConventionsError extends Error {}
 
@@ -167,15 +168,19 @@ export async function collectEnabledRepositories(repositoriesRoot) {
   return repositories;
 }
 
-async function fetchFile(fetchImpl, owner, name, filePath, accept = "application/vnd.github.raw+json") {
-  const url = `${CONTENTS_API}/${owner}/${name}/contents/${filePath}`;
+function githubHeaders(accept) {
   const headers = { Accept: accept };
   if (process.env.GITHUB_TOKEN) {
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   }
+  return headers;
+}
+
+async function fetchFile(fetchImpl, owner, name, filePath, accept = "application/vnd.github.raw+json") {
+  const url = `${REPOSITORIES_API}/${owner}/${name}/contents/${filePath}`;
   let response;
   try {
-    response = await fetchImpl(url, { headers });
+    response = await fetchImpl(url, { headers: githubHeaders(accept) });
   } catch (error) {
     throw new FleetConventionsError(
       `${owner}/${name}: ${filePath} request failed: ${error.message}`,
@@ -239,7 +244,45 @@ export async function checkRepository(fetchImpl, owner, name) {
     failures.push(`claude-code-action: ${gap} (ADR-0091)`);
   }
 
+  failures.push(...(await checkDependabot(fetchImpl, owner, name)));
   return { label, failures, workflows: Object.keys(workflows).length };
+}
+
+// Row B13 needs the default branch's file paths to find required ecosystems.
+async function checkDependabot(fetchImpl, owner, name) {
+  const text = await fetchFile(fetchImpl, owner, name, ".github/dependabot.yml");
+  if (text === null) return ["B13: .github/dependabot.yml missing"];
+
+  const files = await fetchTreeFiles(fetchImpl, owner, name);
+  return dependabotGaps(files, text).map((gap) => `B13: ${gap}`);
+}
+
+async function fetchTreeFiles(fetchImpl, owner, name) {
+  const label = `${owner}/${name}`;
+  const url = `${REPOSITORIES_API}/${label}/git/trees/HEAD?recursive=1`;
+  let response;
+  try {
+    response = await fetchImpl(url, { headers: githubHeaders("application/vnd.github+json") });
+  } catch (error) {
+    throw new FleetConventionsError(`${label}: git tree request failed: ${error?.message ?? String(error)}`);
+  }
+  if (!response.ok) {
+    throw new FleetConventionsError(`${label}: git tree request failed with status ${response.status}`);
+  }
+
+  let listing;
+  try {
+    listing = JSON.parse(await response.text());
+  } catch {
+    throw new FleetConventionsError(`${label}: git tree listing is not readable`);
+  }
+  if (!Array.isArray(listing?.tree)) {
+    throw new FleetConventionsError(`${label}: git tree listing is not readable`);
+  }
+  if (listing.truncated === true) {
+    throw new FleetConventionsError(`${label}: git tree listing is truncated`);
+  }
+  return listing.tree.filter((entry) => entry.type === "blob").map((entry) => entry.path);
 }
 
 // The workflow files of the repository's default branch: name -> text. A
