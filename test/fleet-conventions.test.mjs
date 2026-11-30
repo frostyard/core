@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 import { parse } from "yaml";
 
+import { dependabotGaps } from "../scripts/lib/dependabot.mjs";
 import {
   TRIAGE_CALLER_GRANT,
   TRIAGE_CALLER_REQUIRED,
@@ -30,13 +31,26 @@ async function makeRepositoriesRoot(declarations) {
   return root;
 }
 
-// A fake GitHub contents API. A path that is a prefix directory of files
-// answers with the listing JSON, as the API does for a directory: its files,
-// and each subdirectory once as type "dir".
+// Fake GitHub contents and tree APIs. A contents directory lists its files
+// and each subdirectory once as type "dir". A tree lists all file paths.
 function fakeFetch(files) {
   const calls = [];
   const fetchImpl = async (url) => {
     calls.push(url);
+    const treeMatch = /\/repos\/([^/]+)\/([^/]+)\/git\/trees\/HEAD\?recursive=1$/.exec(url);
+    if (treeMatch) {
+      const [, owner, name] = treeMatch;
+      const prefix = `${owner}/${name}/`;
+      const override = files[`${prefix}:tree`];
+      if (override !== undefined) {
+        const { status, body } = override;
+        return { status, ok: status >= 200 && status < 300, text: async () => body };
+      }
+      const tree = Object.keys(files)
+        .filter((key) => key.startsWith(prefix))
+        .map((key) => ({ path: key.slice(prefix.length), type: "blob" }));
+      return { status: 200, ok: true, text: async () => JSON.stringify({ tree, truncated: false }) };
+    }
     const match = /\/repos\/([^/]+)\/([^/]+)\/contents\/(.+)$/.exec(url);
     const [, owner, name, filePath] = match;
     const content = files[`${owner}/${name}/${filePath}`];
@@ -62,6 +76,17 @@ function fakeFetch(files) {
 const MAKEFILE = "verify:\n\t@true\ncheck:\n\t@true\nci:\n\t@true\n";
 const AGENTS = "# repo\n\nRun `make ci` before you push.\n";
 const CI_YML = "on: [pull_request]\njobs:\n  ci:\n    steps:\n      - run: make ci\n";
+const DEPENDABOT_PATH = ".github/dependabot.yml";
+const DEPENDABOT_ENTRY = `  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    groups:
+      all:
+        patterns: ["*"]
+`;
+const DEPENDABOT_YML = `version: 2\nupdates:\n${DEPENDABOT_ENTRY}`;
+const TREE_URL = "https://api.github.com/repos/frostyard/repo/git/trees/HEAD?recursive=1";
 
 // The files of a repository that passes every check, under owner/name.
 function conformant(owner, name, extra = {}) {
@@ -71,6 +96,7 @@ function conformant(owner, name, extra = {}) {
     Makefile: MAKEFILE,
     "AGENTS.md": AGENTS,
     ".github/workflows/ci.yml": CI_YML,
+    [DEPENDABOT_PATH]: DEPENDABOT_YML,
     ...extra,
   };
   return Object.fromEntries(
@@ -99,6 +125,7 @@ test("a conformant Go repository and a conformant Node repository pass", async (
       "verify:\n\t@true\ncheck:\n\t@true\nci:\n\t@true\n",
     "frostyard/gorepo/AGENTS.md": AGENTS,
     "frostyard/gorepo/.github/workflows/ci.yml": CI_YML,
+    [`frostyard/gorepo/${DEPENDABOT_PATH}`]: DEPENDABOT_YML + DEPENDABOT_ENTRY.replace("github-actions", "gomod"),
     "frostyard/noderepo/mise.toml": '[tools]\nnode = "22"\n',
     "frostyard/noderepo/mise.lock": "lockfile_version = 1\n",
     "frostyard/noderepo/package.json": JSON.stringify({
@@ -108,6 +135,7 @@ test("a conformant Go repository and a conformant Node repository pass", async (
       "verify:\n\t@true\ncheck:\n\t@true\nci:\n\t@true\n",
     "frostyard/noderepo/AGENTS.md": AGENTS,
     "frostyard/noderepo/.github/workflows/ci.yml": CI_YML,
+    [`frostyard/noderepo/${DEPENDABOT_PATH}`]: DEPENDABOT_YML + DEPENDABOT_ENTRY.replace("github-actions", "npm"),
   });
 
   const results = await checkFleetConventions(fetchImpl, root);
@@ -115,6 +143,10 @@ test("a conformant Go repository and a conformant Node repository pass", async (
   assert.deepEqual(results, [
     { label: "frostyard/gorepo", failures: [], workflows: 1 },
     { label: "frostyard/noderepo", failures: [], workflows: 1 },
+  ]);
+  assert.deepEqual(fetchImpl.calls.filter((url) => url.includes("/git/trees/")), [
+    "https://api.github.com/repos/frostyard/gorepo/git/trees/HEAD?recursive=1",
+    "https://api.github.com/repos/frostyard/noderepo/git/trees/HEAD?recursive=1",
   ]);
 });
 
@@ -131,6 +163,7 @@ test("a repository with package.json but no Makefile fails naming Makefile", asy
     "frostyard/noderepo/package.json": JSON.stringify({
       scripts: { verify: "npm test", check: "npm test" },
     }),
+    [`frostyard/noderepo/${DEPENDABOT_PATH}`]: DEPENDABOT_YML + DEPENDABOT_ENTRY.replace("github-actions", "npm"),
   });
 
   const [result] = await checkFleetConventions(fetchImpl, root);
@@ -154,6 +187,7 @@ test("a repository missing mise.lock fails naming mise.lock", async () => {
     "frostyard/gorepo/go.mod": "module example.com/gorepo\n",
     "frostyard/gorepo/Makefile":
       "verify:\n\t@true\ncheck:\n\t@true\nci:\n\t@true\n",
+    [`frostyard/gorepo/${DEPENDABOT_PATH}`]: DEPENDABOT_YML + DEPENDABOT_ENTRY.replace("github-actions", "gomod"),
   });
 
   const [result] = await checkFleetConventions(fetchImpl, root);
@@ -177,6 +211,7 @@ test("a Makefile lacking a verify: target fails naming the target", async () => 
     "frostyard/gorepo/mise.lock": "lockfile_version = 1\n",
     "frostyard/gorepo/go.mod": "module example.com/gorepo\n",
     "frostyard/gorepo/Makefile": "check:\n\t@true\nci:\n\t@true\n",
+    [`frostyard/gorepo/${DEPENDABOT_PATH}`]: DEPENDABOT_YML + DEPENDABOT_ENTRY.replace("github-actions", "gomod"),
   });
 
   const [result] = await checkFleetConventions(fetchImpl, root);
@@ -222,6 +257,97 @@ async function checkOne(extra) {
   const [result] = await checkFleetConventions(fakeFetch(conformant("frostyard", "repo", extra)), root);
   return result.failures;
 }
+
+async function checkB13(fetchImpl) {
+  const [result] = await checkFleetConventions(fetchImpl, "", [{ owner: "frostyard", name: "repo" }]);
+  return result.failures;
+}
+
+for (const [name, text, expected, files] of [
+  ["a weekly entry", DEPENDABOT_YML.replace("monthly", "weekly"), ["B13: github-actions /: schedule"]],
+  ["a second group", `${DEPENDABOT_YML}      also:\n        patterns: ["example*"]\n`,
+    ['B13: github-actions /: not exactly 1 ["*"] group']],
+  ["two entries for one ecosystem", DEPENDABOT_YML + DEPENDABOT_ENTRY, ["B13: github-actions: 2 entries"]],
+  ["a group-by", `${DEPENDABOT_YML}        group-by: dependency-name\n`, ["B13: github-actions /: group-by"]],
+  ["go.mod without a gomod entry", DEPENDABOT_YML, ["B13: no entry for gomod"], { "go.mod": "module example.com/repo\n" }],
+  ["a gomod entry without a github-actions entry", DEPENDABOT_YML.replace("github-actions", "gomod"),
+    ["B13: no entry for github-actions"], { "go.mod": "module example.com/repo\n" }],
+  ["an empty file", "", ["B13: no entry for github-actions", "B13: (unparsed) updates"]],
+  ["invalid YAML", `${DEPENDABOT_YML}broken: [\n`, ["B13: (unparsed) updates"]],
+]) {
+  test(`B13 rejects ${name}`, async () => {
+    const fetchImpl = fakeFetch(conformant("frostyard", "repo", { ...files, [DEPENDABOT_PATH]: text }));
+    assert.deepEqual(await checkB13(fetchImpl), expected);
+  });
+}
+
+test("B13 reports a missing Dependabot file without fetching the tree", async () => {
+  const fetchImpl = fakeFetch(conformant("frostyard", "repo", { [DEPENDABOT_PATH]: null }));
+  assert.deepEqual(await checkB13(fetchImpl), ["B13: .github/dependabot.yml missing"]);
+  assert.ok(!fetchImpl.calls.some((url) => url.includes("/git/trees/")));
+});
+
+for (const [name, status, body, reason] of [
+  ["a truncated tree", 200, '{"tree":[],"truncated":true}', "git tree listing is truncated"],
+  ["tree status 500", 500, "", "git tree request failed with status 500"],
+  ["tree status 404", 404, "", "git tree request failed with status 404"],
+  ["a tree body that is not JSON", 200, "<html>", "git tree listing is not readable"],
+  ["a tree body without an array", 200, '{"tree":{}}', "git tree listing is not readable"],
+]) {
+  test(`B13 fails closed on ${name}`, async () => {
+    const fetchImpl = fakeFetch(conformant("frostyard", "repo", { ":tree": { status, body } }));
+    assert.deepEqual(await checkB13(fetchImpl), [`frostyard/repo: ${reason}`]);
+  });
+}
+
+test("B13 fails closed when fetching the tree throws", async () => {
+  const files = fakeFetch(conformant("frostyard", "repo"));
+  const fetchImpl = async (url) => {
+    if (url === TREE_URL) throw new Error("network failure");
+    return files(url);
+  };
+  assert.deepEqual(await checkB13(fetchImpl), ["frostyard/repo: git tree request failed: network failure"]);
+});
+
+test("B13 checks only blobs and requests raw contents and a JSON tree", async (t) => {
+  const previousToken = process.env.GITHUB_TOKEN;
+  t.after(() => {
+    if (previousToken === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = previousToken;
+  });
+  const body = JSON.stringify({
+    truncated: false,
+    tree: [{ path: "go.mod", type: "tree" }, { path: "package.json", type: "commit" }],
+  });
+  const files = fakeFetch(conformant("frostyard", "repo", { ":tree": { status: 200, body } }));
+  const calls = new Map();
+  const fetchImpl = (url, { headers }) => {
+    calls.set(url, headers);
+    return files(url);
+  };
+  for (const token of ["", "test-token"]) {
+    process.env.GITHUB_TOKEN = token;
+    calls.clear();
+    assert.deepEqual(await checkB13(fetchImpl), []);
+    const auth = token ? { Authorization: `Bearer ${token}` } : {};
+    assert.deepEqual(calls.get(`https://api.github.com/repos/frostyard/repo/contents/${DEPENDABOT_PATH}`), {
+      Accept: "application/vnd.github.raw+json", ...auth,
+    });
+    assert.deepEqual(calls.get(TREE_URL), { Accept: "application/vnd.github+json", ...auth });
+  }
+});
+
+test("dependabotGaps accepts a passing Dependabot file", () => {
+  assert.deepEqual(dependabotGaps([], DEPENDABOT_YML), []);
+});
+
+test("dependabotGaps reports unparsed updates once and after missing ecosystems", () => {
+  assert.deepEqual(dependabotGaps([], ""), ["no entry for github-actions", "(unparsed) updates"]);
+});
+
+test("dependabotGaps ignores manifests under .agents/skills", () => {
+  assert.deepEqual(dependabotGaps([".agents/skills/x/go.mod"], DEPENDABOT_YML), []);
+});
 
 test("B19: an AGENTS.md that does not name make ci fails", async () => {
   assert.deepEqual(await checkOne({ "AGENTS.md": "Run `make check` and `make ci-local`.\n" }), [

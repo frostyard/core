@@ -76,7 +76,10 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
   names it. The organization gate checks the mechanical part (baseline
   rows B12 and B19) with the readers in `scripts/lib/ci-gate.mjs`, and
   row B20 (no `claude-code-action` in a workflow or action,
-  [ADR-0091](../adr/0091-run-no-claude-code-action-in-frostyard-workflows.md));
+  [ADR-0091](../adr/0091-run-no-claude-code-action-in-frostyard-workflows.md)),
+  and row B13 (the Dependabot shape, with the readers in
+  `scripts/lib/dependabot.mjs`,
+  [ADR-0092](../adr/0092-check-baseline-row-b13-in-the-organization-gate.md));
   with
   `OWNER/REPO` arguments, `node scripts/check-fleet-conventions.mjs`
   checks any repository, not only the enabled ones. Run `npm ci` first in

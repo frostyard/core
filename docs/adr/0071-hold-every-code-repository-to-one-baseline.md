@@ -193,3 +193,5 @@ against.
   (item 9: 1 user documentation home)
 - Amended in part by: [ADR-0089](0089-run-dependabot-version-updates-monthly-in-one-entry-per-ecosystem.md)
   (item 13, Dependabot: monthly, 1 entry for each ecosystem)
+- Amended in part by: [ADR-0092](0092-check-baseline-row-b13-in-the-organization-gate.md)
+  (the organization gate checks row B13)
