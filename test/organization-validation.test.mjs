@@ -24,7 +24,7 @@ const repoRoot = path.resolve(
 test("the live organization tree and fixture corpus validate", async () => {
   const result = await validateOrganization(repoRoot);
   assert.deepEqual(result, {
-    repositoryCount: 9,
+    repositoryCount: 15,
     verificationProfileCount: 0,
     goalCount: 0,
     validFixtureCount: 7,

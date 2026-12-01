@@ -301,9 +301,13 @@ the base repository's context, and
 code out of such a job. Move such a workflow to `pull_request`.
 
 The fleet check covers only `fleet_state: enabled` repositories on their
-default branch: 7 on 2026-11-17 (`organization/repositories/*/*.json`), of
-the 34 repositories with a caller in the inventory above. The others are
-not covered. In a core checkout, run `npm ci` first. Then
+default branch: 13 on 2026-11-30 (the declarations in
+`organization/repositories/*/*.json` with `fleet_state: enabled`):
+apt-publisher, bootc-debian, clix, core, firn, flatpak-index, frostmarks,
+hearth, homebrew-tap, omarchy-apps, repogen, std and updex. 11 of them are
+among the 34 repositories with a caller in the inventory above; frostmarks
+and hearth are not in the inventory. The other repositories of the
+inventory are not covered. In a core checkout, run `npm ci` first. Then
 `node scripts/check-fleet-conventions.mjs OWNER/REPO...` checks any other
 repository, also on its default branch. A workflow added
 on a pull request branch is not seen before it merges. The review of
