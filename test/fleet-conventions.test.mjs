@@ -300,6 +300,18 @@ for (const [name, status, body, reason] of [
   });
 }
 
+test("B13 fails closed on a tree listing without the Dependabot blob", async () => {
+  // The contents API just returned the file, so a listing without it is not
+  // this repository's tree: an empty listing and a non-blob path both fail.
+  for (const listing of [{ tree: [], truncated: false },
+    { tree: [{ path: DEPENDABOT_PATH, type: "tree" }], truncated: false }]) {
+    const fetchImpl = fakeFetch(conformant("frostyard", "repo", {
+      ":tree": { status: 200, body: JSON.stringify(listing) },
+    }));
+    assert.deepEqual(await checkB13(fetchImpl), ["frostyard/repo: git tree listing is not readable"]);
+  }
+});
+
 test("B13 fails closed when fetching the tree throws", async () => {
   const files = fakeFetch(conformant("frostyard", "repo"));
   const fetchImpl = async (url) => {
@@ -315,9 +327,12 @@ test("B13 checks only blobs and requests raw contents and a JSON tree", async (t
     if (previousToken === undefined) delete process.env.GITHUB_TOKEN;
     else process.env.GITHUB_TOKEN = previousToken;
   });
+  // Only the blob entries are read; the tree and commit entries are ignored,
+  // and the Dependabot blob is the one the gate requires to trust the listing.
   const body = JSON.stringify({
     truncated: false,
-    tree: [{ path: "go.mod", type: "tree" }, { path: "package.json", type: "commit" }],
+    tree: [{ path: DEPENDABOT_PATH, type: "blob" },
+      { path: "go.mod", type: "tree" }, { path: "package.json", type: "commit" }],
   });
   const files = fakeFetch(conformant("frostyard", "repo", { ":tree": { status: 200, body } }));
   const calls = new Map();
