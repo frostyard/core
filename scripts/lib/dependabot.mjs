@@ -1,6 +1,23 @@
 import path from "node:path";
 import { parse } from "yaml";
 
+// stripComment is a YAML line without its comment: from an unquoted # at the
+// start or after a blank.
+function stripComment(line) {
+  let quote = null;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quote) {
+      if (c === quote) quote = null;
+    } else if (c === "'" || c === '"') {
+      quote = c;
+    } else if (c === "#" && (i === 0 || /\s/.test(line[i - 1]))) {
+      return line.slice(0, i).trimEnd();
+    }
+  }
+  return line.trimEnd();
+}
+
 // B13: the ecosystems Dependabot must name for a given file list.
 export const MANIFESTS = new Map([
   ["go.mod", "gomod"],
@@ -16,8 +33,13 @@ export function missingEcosystems(files, dependabotText) {
     const ecosystem = MANIFESTS.get(path.basename(file));
     if (ecosystem) required.add(ecosystem);
   }
+  // A line's comment is not part of its value, as ungroupedEntries reads it.
+  // Comments go first, then the whole text keeps the base matcher's reading of
+  // a scalar that wraps onto the next line, since \s matches the newline.
+  const uncommented = dependabotText.split("\n").map(stripComment).join("\n");
   const named = new Set(
-    [...dependabotText.matchAll(/^\s*-?\s*package-ecosystem:\s*["']?([a-z-]+)["']?\s*$/gm)].map((m) => m[1]),
+    [...uncommented.matchAll(/^\s*-?\s*package-ecosystem:\s*["']?([a-z-]+)["']?\s*$/gm)]
+      .map((match) => match[1]),
   );
   return [...required].filter((name) => !named.has(name)).sort();
 }
@@ -35,21 +57,6 @@ export function ungroupedEntries(dependabotText) {
   const indentOf = (line) => line.length - line.trimStart().length;
   const isDash = (line) => /^\s*-(\s|$)/.test(line);
   const unquote = (value) => value.trim().replace(/^(["'])(.*)\1$/, "$2");
-  // YAML comments: from an unquoted # at the start or after a blank.
-  const stripComment = (line) => {
-    let quote = null;
-    for (let i = 0; i < line.length; i++) {
-      const c = line[i];
-      if (quote) {
-        if (c === quote) quote = null;
-      } else if (c === "'" || c === '"') {
-        quote = c;
-      } else if (c === "#" && (i === 0 || /\s/.test(line[i - 1]))) {
-        return line.slice(0, i).trimEnd();
-      }
-    }
-    return line.trimEnd();
-  };
   // The lines under the key at lines[i]: deeper lines, and list items at the
   // same indent (an indentless block sequence).
   const block = (lines, i) => {

@@ -83,7 +83,13 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
   with
   `OWNER/REPO` arguments, `node scripts/check-fleet-conventions.mjs`
   checks any repository, not only the enabled ones. Run `npm ci` first in
-  the core checkout.
+  the core checkout. The B13 check reads the Dependabot file and then the
+  repository's git tree: up to 2 GitHub API requests for a repository that
+  has the file, and a missing file ends the check before the tree request.
+  It does not weigh a repository's own ADR that requires a second
+  Dependabot entry: ADR-0089 calls such an entry a sweep "conflict"
+  finding, which a reviewer records, so the gate reads the same shape for
+  every repository and names no conflict itself.
   - **Rollouts.** A change rolled out to many repositories runs
     `make ci` in each clone before it pushes there. A pass in 1
     repository proves nothing for another, and a push that CI fails costs

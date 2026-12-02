@@ -389,6 +389,45 @@ test("B13: missingEcosystems names each manifest ecosystem that Dependabot skips
   assert.deepEqual(missingEcosystems(files, text), ["gomod", "npm"]);
 });
 
+test("B13: a YAML comment after package-ecosystem still covers the ecosystem", () => {
+  const files = ["package.json"];
+  const text = [
+    "version: 2",
+    "updates:",
+    '  - package-ecosystem: "github-actions"',
+    '    directory: "/"',
+    "    schedule:",
+    '      interval: "monthly"',
+    "    groups:",
+    "      all:",
+    '        patterns: ["*"]',
+    '  - package-ecosystem: "npm" # a note, not part of the value',
+    '    directory: "/"',
+    "    schedule:",
+    '      interval: "monthly"',
+    "    groups:",
+    "      all:",
+    '        patterns: ["*"]',
+    "",
+  ].join("\n");
+  assert.deepEqual(missingEcosystems(files, text), []);
+});
+
+test("B13: a package-ecosystem value wrapped onto the next line still counts", () => {
+  const files = ["package.json"];
+  const text = [
+    "version: 2",
+    "updates:",
+    '  - package-ecosystem: "github-actions"',
+    '    directory: "/"',
+    "  - package-ecosystem:",
+    '      npm',
+    '    directory: "/"',
+    "",
+  ].join("\n");
+  assert.deepEqual(missingEcosystems(files, text), []);
+});
+
 test("B13: core's Dependabot configuration covers every manifest in the tree", () => {
   assert.deepEqual(missingEcosystems(lsFiles(), read(".github/dependabot.yml")), []);
 });

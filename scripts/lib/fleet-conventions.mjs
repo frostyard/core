@@ -282,7 +282,14 @@ async function fetchTreeFiles(fetchImpl, owner, name) {
   if (listing.truncated === true) {
     throw new FleetConventionsError(`${label}: git tree listing is truncated`);
   }
-  return listing.tree.filter((entry) => entry.type === "blob").map((entry) => entry.path);
+  const files = listing.tree.filter((entry) => entry.type === "blob").map((entry) => entry.path);
+  // The contents API just returned .github/dependabot.yml from this repository,
+  // so a listing without that blob is not its tree: fail closed rather than
+  // read an incomplete listing as a passing one.
+  if (!files.includes(".github/dependabot.yml")) {
+    throw new FleetConventionsError(`${label}: git tree listing is not readable`);
+  }
+  return files;
 }
 
 // The workflow files of the repository's default branch: name -> text. A
