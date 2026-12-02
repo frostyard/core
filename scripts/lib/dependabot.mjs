@@ -34,12 +34,11 @@ export function missingEcosystems(files, dependabotText) {
     if (ecosystem) required.add(ecosystem);
   }
   // A line's comment is not part of its value, as ungroupedEntries reads it.
+  // Comments go first, then the whole text keeps the base matcher's reading of
+  // a scalar that wraps onto the next line, since \s matches the newline.
+  const uncommented = dependabotText.split("\n").map(stripComment).join("\n");
   const named = new Set(
-    dependabotText
-      .split("\n")
-      .map((line) => stripComment(line))
-      .map((line) => /^\s*-?\s*package-ecosystem:\s*["']?([a-z-]+)["']?\s*$/.exec(line))
-      .filter((match) => match !== null)
+    [...uncommented.matchAll(/^\s*-?\s*package-ecosystem:\s*["']?([a-z-]+)["']?\s*$/gm)]
       .map((match) => match[1]),
   );
   return [...required].filter((name) => !named.has(name)).sort();
