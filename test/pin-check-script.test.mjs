@@ -136,6 +136,70 @@ test("a # vX.Y pin is checked like # vX.Y.Z, for upstreams whose releases have 2
   assert.equal(other.stdout.trimEnd().split("\n").at(-1), "checked 0 pins, skipped 2");
 });
 
+test("a calendar tag pin (# YYYY.MM.DD.N) is checked against the exact tag, peeled like a vX.Y.Z pin", () => {
+  // Homebrew/actions tags each release YYYY.MM.DD.N: 2026.11.30.1 is b4c226ae.
+  const hb = "b4c226ae32acab42c7c2c0745ad224a1e9958022";
+  const homebrew = url("Homebrew/actions");
+  const pin = (comment, action = "Homebrew/actions/setup-homebrew") => steps(`uses: ${action}@${hb} # ${comment}`);
+  const ok = run({ workflows: { "h.yml": pin("2026.11.30.1") }, fixture: [`tag ${homebrew} refs/tags/2026.11.30.1 ${hb}`] });
+  assert.equal(ok.stderr, "");
+  assert.equal(ok.stdout, "checked 1 pins, skipped 0\n");
+  assert.equal(ok.status, 0);
+  // An annotated tag: the peeled entry names the commit, as for a semver tag.
+  const annotated = run({
+    workflows: { "h.yml": pin("2026.11.30.1") },
+    fixture: [`tag ${homebrew} refs/tags/2026.11.30.1 ${C}`, `tag ${homebrew} refs/tags/2026.11.30.1^{} ${hb}`],
+  });
+  assert.equal(annotated.stderr, "");
+  assert.equal(annotated.status, 0);
+  // A leading v is allowed and falls back to the tag without it.
+  const plain = run({ workflows: { "h.yml": pin("v2026.11.30.1") }, fixture: [`tag ${homebrew} refs/tags/2026.11.30.1 ${hb}`] });
+  assert.equal(plain.stderr, "");
+  assert.equal(plain.status, 0);
+  // Missing and mismatched tags fail, and a failing pin does not stop the rest.
+  const missing = run({ workflows: { "h.yml": pin("2026.11.30.1") } });
+  assert.equal(missing.status, 1);
+  assert.equal(missing.stderr, `Homebrew/actions/setup-homebrew@${hb}: tag 2026.11.30.1 is missing upstream\n`);
+  const wrong = run({ workflows: { "h.yml": pin("2026.11.30.1") }, fixture: [`tag ${homebrew} refs/tags/2026.11.30.1 ${D}`] });
+  assert.equal(wrong.status, 1);
+  assert.equal(wrong.stderr, `Homebrew/actions/setup-homebrew@${hb}: tag 2026.11.30.1 is ${D} upstream\n`);
+});
+
+test("the calendar form's month and day bounds are inclusive and the day is not validated", () => {
+  const hb = "b4c226ae32acab42c7c2c0745ad224a1e9958022";
+  const homebrew = url("Homebrew/actions");
+  const tags = ["2026.01.01.1", "2026.12.31.2"].map((t) => `tag ${homebrew} refs/tags/${t} ${hb}`);
+  const ok = run({
+    workflows: { "h.yml": steps(`uses: Homebrew/actions/setup-homebrew@${hb} # 2026.01.01.1`, `uses: Homebrew/actions/setup-homebrew@${hb} # 2026.12.31.2`) },
+    fixture: tags,
+  });
+  assert.equal(ok.stderr, "");
+  assert.equal(ok.stdout, "checked 2 pins, skipped 0\n");
+  // A calendar-shaped impossible date is checked, so it fails when no tag resolves.
+  const impossible = run({ workflows: { "h.yml": steps(`uses: Homebrew/actions/setup-homebrew@${hb} # 2026.02.31.1`) } });
+  assert.equal(impossible.status, 1);
+  assert.equal(impossible.stderr, `Homebrew/actions/setup-homebrew@${hb}: tag 2026.02.31.1 is missing upstream\n`);
+});
+
+test("a malformed calendar comment and an arbitrary four-part version are skipped, never verified", () => {
+  const hb = "b4c226ae32acab42c7c2c0745ad224a1e9958022";
+  const homebrew = url("Homebrew/actions");
+  // Each comment is followed by a fixture tag of that exact text naming the
+  // pinned commit: a shape the checker does not read as a version comment
+  // stays skipped even when the tag resolves.
+  const comments = ["2026.13.01.1", "2026.11.32.1", "2026.00.10.1", "2026.1.30.1", "26.11.30.1", "2026.11.30.1.2", "v7.0.1.2", "2026.11.30.1 (latest)"];
+  const out = run({
+    workflows: { "h.yml": steps(...comments.map((c) => `uses: Homebrew/actions/setup-homebrew@${hb} # ${c}`)) },
+    fixture: comments.map((c) => `tag ${homebrew} refs/tags/${c} ${hb}`),
+  });
+  assert.equal(out.stderr, "");
+  assert.equal(out.status, 0);
+  const why = "the comment names no vX.Y[.Z] or YYYY.MM.DD.N tag and no BRANCH YYYY-MM-DD";
+  const lines = out.stdout.trimEnd().split("\n");
+  assert.deepEqual(lines.slice(0, -1), comments.map((c) => `skipped: Homebrew/actions/setup-homebrew@${hb} # ${c} (${why})`));
+  assert.equal(lines.at(-1), `checked 0 pins, skipped ${comments.length}`);
+});
+
 test("a # vX.Y.Z pin fails when the tag names another commit or is missing", () => {
   const wrong = run({
     workflows: { "a.yml": steps(`uses: actions/checkout@${A} # v7.0.0`) },
@@ -207,9 +271,9 @@ test("the script prints each pin it does not check and counts them", () => {
   const lines = out.stdout.trimEnd().split("\n");
   assert.deepEqual(lines.slice(0, -1).sort(), [
     "skipped: actions/checkout@v7 #  (not OWNER/REPO[/PATH]@SHA)",
-    `skipped: actions/setup-node@${C} #  (the comment names no vX.Y[.Z] tag and no BRANCH YYYY-MM-DD)`,
+    `skipped: actions/setup-node@${C} #  (the comment names no vX.Y[.Z] or YYYY.MM.DD.N tag and no BRANCH YYYY-MM-DD)`,
     `skipped: docker://alpine@sha256:${"e".repeat(64)} #  (not OWNER/REPO[/PATH]@SHA)`,
-    `skipped: oras-project/setup-oras@${A} # v2 (the comment names no vX.Y[.Z] tag and no BRANCH YYYY-MM-DD)`,
+    `skipped: oras-project/setup-oras@${A} # v2 (the comment names no vX.Y[.Z] or YYYY.MM.DD.N tag and no BRANCH YYYY-MM-DD)`,
   ]);
   // The # v1.5 pin, the quoted checkout pin and the action metadata pin are
   // checked; the local action is not a pin.
@@ -251,7 +315,7 @@ test("the script reads quoted keys and values, CRLF, a BOM and a missing final n
   assert.equal(wrong.stderr, `actions/cache@${C}: tag v5.0.0 is missing upstream\n`);
   // A CRLF line with a quoted value and no comment is read as that pin.
   const bare = run({ workflows: { "crlf.yml": steps(`uses: "actions/cache@${C}"`).replaceAll("\n", "\r\n") } });
-  assert.equal(bare.stdout, `skipped: actions/cache@${C} #  (the comment names no vX.Y[.Z] tag and no BRANCH YYYY-MM-DD)\nchecked 0 pins, skipped 1\n`);
+  assert.equal(bare.stdout, `skipped: actions/cache@${C} #  (the comment names no vX.Y[.Z] or YYYY.MM.DD.N tag and no BRANCH YYYY-MM-DD)\nchecked 0 pins, skipped 1\n`);
 });
 
 test("the script reports each uses: key it cannot read, with its file and line", () => {

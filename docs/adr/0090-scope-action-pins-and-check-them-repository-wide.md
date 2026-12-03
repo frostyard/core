@@ -90,9 +90,11 @@ job that checks each `# vX.Y.Z` comment against its tag upstream.
   in `.github/workflows/` (and `.github/actions/`, where it exists). For
   each action pin `OWNER/REPO[/PATH]@SHA`, it asserts:
   - the version comment: `# vX.Y.Z`, or `# vX.Y` when upstream's release
-    tags have 2 parts, or the comment that the repository's pin rule allows
-    for an action that the rule names as pinned to a branch commit. A
-    major-only `# vN` is not a version comment;
+    tags have 2 parts, or `# YYYY.MM.DD.N` for an upstream that tags a
+    release with a calendar date and a revision (below), or the comment
+    that the repository's pin rule allows for an action that the rule
+    names as pinned to a branch commit. A major-only `# vN` is not a
+    version comment;
   - 1 SHA, at least for each `OWNER/REPO[/PATH]`, across all those files.
     A repository may key the check on `OWNER/REPO`, which is stricter.
 
@@ -117,21 +119,39 @@ job that checks each `# vX.Y.Z` comment against its tag upstream.
   when upstream has no such tag, `4.1.0`; `# v1.5` names `v1.5` or `1.5`.
   A `v4.1.0` tag that names another commit fails; the check does not fall
   back to `4.1.0` then.
+- **A calendar comment is `# YYYY.MM.DD.N`**, the tag form Homebrew uses
+  (`Homebrew/actions` tags `2026.11.30.1`): exactly 4 dot-separated numeric
+  fields — a 4-digit year, a zero-padded 2-digit month `01`–`12`, a
+  zero-padded 2-digit day `01`–`31`, and a revision of 1 or more digits —
+  with an optional leading `v` (`# v2026.11.30.1` names `v2026.11.30.1`
+  or, when upstream has no such tag, `2026.11.30.1`). It is checked like
+  `# vX.Y.Z`: the exact tag must resolve to the full 40-hex pinned commit,
+  through the same `git ls-remote` call and peeled `^{}` entry, and a tag
+  that names another commit or is missing fails. The fields are bounded but
+  the date is not validated, so a calendar-shaped impossible date such as
+  `2026.02.31.1` is checked and fails because no such tag resolves; it
+  never passes on its shape. The form is not a general 4-part version:
+  `# v7.0.1.2`, `# 2026.13.01.1`, `# 2026.1.30.1`, `# 26.11.30.1` and
+  `# 2026.11.30.1.2` are not version comments and stay skipped. The Go
+  walker below and core's row B5 read only the `# vX.Y[.Z]` forms; a
+  repository that pins a calendar-tagged action extends its own reader.
 - This amends 1 statement of ADR-0021, "with the human-readable version
   kept as a trailing comment (`# vX.Y.Z`)": the comment may also be
-  `# vX.Y` when upstream's release tags have 2 parts. Everything else in
-  ADR-0021 stands.
+  `# vX.Y` when upstream's release tags have 2 parts, or `# YYYY.MM.DD.N`
+  when upstream tags a release by calendar date and revision. Everything
+  else in ADR-0021 stands.
 - **The online check of ADR-0088 is the script below.** It:
-  - checks a `# vX.Y.Z` or `# vX.Y` pin against the tag upstream, as
-    above;
+  - checks a `# vX.Y.Z`, `# vX.Y` or `# YYYY.MM.DD.N` pin against the tag
+    upstream, as above;
   - checks a pin to a branch commit, comment `# BRANCH YYYY-MM-DD`, and a
     core reusable workflow pin (branch `main`) with the compare API: the
     status of `compare/BRANCH...SHA` is `identical` or `behind`, so the
     commit is on the upstream branch and not only in a fork;
   - reads each `uses:` key that has its value on the same line, the key
     and the value plain or quoted, in files with LF or CRLF line ends;
-  - prints each pin it does not check (a major-only `# v2`, any other
-    comment, a ref that is not a 40-hex SHA), and the file and line
+  - prints each pin it does not check (a major-only `# v2`, an arbitrary
+    4-part comment, any other comment, a ref that is not a 40-hex SHA), and
+    the file and line
     of each `uses:` key it cannot read (a flow mapping, a block scalar,
     `uses:` inside a `run:` text), then the count of pins checked and
     skipped. A line that is a YAML comment is not read.
@@ -152,7 +172,8 @@ job that checks each `# vX.Y.Z` comment against its tag upstream.
     repository-wide check of these 2 properties is required, not optional.
   - The online check "resolves the tag of each version comment upstream
     (`git ls-remote`) and fails when the tag does not name the pinned
-    commit": it also tries the tag without the `v`, as above. "It covers
+    commit": it also tries the tag without the `v`, and it resolves the
+    calendar form as a tag, as above. "It covers
     comments that name a tag; a pin whose comment names a branch is outside
     it" no longer holds: branch pins and core reusable workflow pins are
     checked with the compare API.
@@ -225,6 +246,7 @@ cannot read, it reports instead of passing over:
 #!/usr/bin/env bash
 # Online check of the action pins in .github/workflows and .github/actions (ADR-0088, ADR-0090):
 #   OWNER/REPO[/PATH]@SHA # vX.Y[.Z]           tag vX.Y[.Z] (X.Y[.Z] if it is missing) names SHA
+#   OWNER/REPO[/PATH]@SHA # YYYY.MM.DD.N        tag YYYY.MM.DD.N names SHA
 #   OWNER/REPO[/PATH]@SHA # BRANCH YYYY-MM-DD  SHA is on BRANCH (compare: identical or behind)
 #   frostyard/core/.github/workflows/F@SHA     SHA is on core's main
 # It prints every other pin, and every uses: key on a line it cannot read, as skipped.
@@ -232,6 +254,11 @@ cannot read, it reports instead of passing over:
 set -euo pipefail
 status=0 checked=0 skipped=0
 declare -A seen
+# The comments the check resolves as an upstream tag: an ADR-0021 semver with
+# or without its leading v, and Homebrew's calendar date plus revision, whose
+# month and day fields must be zero-padded and in range.
+tag_comment='^v?[0-9]+\.[0-9]+(\.[0-9]+)?$'
+calendar_comment='^v?[0-9]{4}\.(0[1-9]|1[0-2])\.(0[1-9]|[12][0-9]|3[01])\.[0-9]+$'
 # 1 line `[- ]uses: VALUE [# COMMENT]`; the key may be quoted, the value may be quoted.
 pin='^[[:space:]]*(-[[:space:]]+)?(uses|"uses"|'\''uses'\'')[[:space:]]*:[[:space:]]+([^][:space:]#|>{}&*!"'\''[][^[:space:]]*|"[^"]*"|'\''[^'\'']*'\'')([[:space:]]+#[[:space:]]*(.*))?$'
 while IFS= read -r hit; do
@@ -253,14 +280,14 @@ while IFS= read -r hit; do
 	tag='' branch='' why=''
 	if [[ ! $ref =~ ^[^./][^@]*/[^@]+@[0-9a-f]{40}$ ]]; then
 		why="not OWNER/REPO[/PATH]@SHA"
-	elif [[ $comment =~ ^v?[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+	elif [[ $comment =~ $tag_comment ]] || [[ $comment =~ $calendar_comment ]]; then
 		tag=$comment
 	elif [[ $ref == frostyard/core/.github/workflows/* ]]; then
 		branch=main
 	elif [[ $comment =~ ^([A-Za-z0-9._/-]+)\ [0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
 		branch=${BASH_REMATCH[1]}
 	else
-		why="the comment names no vX.Y[.Z] tag and no BRANCH YYYY-MM-DD"
+		why="the comment names no vX.Y[.Z] or YYYY.MM.DD.N tag and no BRANCH YYYY-MM-DD"
 	fi
 	if [[ -n $why ]]; then
 		echo "skipped: $ref # $comment ($why)"
@@ -308,8 +335,11 @@ exit "$status"
 - Core's `test/repository-baseline.test.mjs` (row B5) asserts the
   `# vX.Y.Z` or `# vX.Y` comment and 1 SHA for each action across core's
   workflows, since core dropped its literal `dependabot/fetch-metadata` SHA
-  with ADR-0088. `test/pin-check-script.test.mjs` runs the script above, read
-  from this file, with stand-ins for `git` and `gh`.
+  with ADR-0088. Its reader is a second copy of the comment rule and does
+  not know the calendar form: a workflow in core that pins a
+  calendar-tagged action is a B5 gap until that reader is extended.
+  `test/pin-check-script.test.mjs` runs the script above, read from this
+  file, with stand-ins for `git` and `gh`.
 - New obligations: the owners of the files listed in the pull request that
   adds this ADR change them, each with the repository-wide check in the
   same pull request; a repository with an opposite correction record adds
@@ -339,7 +369,14 @@ exit "$status"
   and is checked.
 - **Require `# vX.Y.Z` only:** a pin of an upstream whose releases are
   tagged `vX.Y` then has no true comment: a false comment fails the online
-  check, and any other comment is skipped for good.
+  check, and any other comment is skipped for good. The same holds for an
+  upstream whose release tags are calendar dates, which is why the calendar
+  form is checked rather than any 4-part number.
+- **Accept any `# X.Y.Z.W` comment:** `# v7.0.1.2` would be checked against
+  a tag that a semver-tagged upstream never has, so the pin would fail, and
+  a typo of a calendar tag would read as a version. The form is bounded to
+  a 4-digit year, a 2-digit zero-padded month and day in range, and a
+  revision, so only a tag that upstream could have is checked.
 - **A "superseded" field in correction records:** ADR-0081 keeps records
   append-only, and a field would need a schema change in every repository;
   the new record's text says which record wins.
