@@ -19,8 +19,7 @@
               "components/core/**",
               "components/site/**",
               "ui_kits/docs/**",
-              "ui_kits/frostyard-org/**",
-              "ui_kits/pilothouse/**"
+              "ui_kits/frostyard-org/**"
             ],
             "message": "Import design-system components from 'index.js', not component internals."
           }

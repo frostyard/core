@@ -65,13 +65,14 @@ optional member:
 
 Only keys present in `repos` are consumers. The live file is authoritative;
 it includes `chairlift`, `clix`, `firn`, `frostmarks`, `hearth`,
-`intuneme`, `lab`, `pilothouse`, `repogen`, `snosi`, `std`, and `updex`. Every one except
+`intuneme`, `lab`, `repogen`, `snosi`, `std`, and `updex`. Every one except
 `lab` and `snosi` receives the `@go` group in addition to the default
 skills: that group is
 `frostyard-go-repo` plus the vendored Go skills
 ([shared skills](shared-skills.md#vendored-go-skills)).
-`snowcat` and `snowcat-cockpit` left the list when Snowcat was retired and
-both repositories were archived
+`pilothouse` left the list when its repository was retired, so no sync run
+writes there. `snowcat` and `snowcat-cockpit` left the list when Snowcat was
+retired and both repositories were archived
 ([ADR-0064](../adr/0064-retire-snowcat.md)). `.agents`, `.agents/skills` and
 each managed skill directory must be real directories: the script refuses a
 symlink at any of them before it writes or stages a file, and the run fails
