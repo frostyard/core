@@ -40,18 +40,6 @@ stays off: the queue entry is still a human's explicit act per pull request.
   (a compatible widening within schema v1 per [ADR-0039](0039-widen-maintenance-programs-within-schema-v1.md):
   the field, its position, and every other value are unchanged; consumers
   bundle the new schema revision alongside the old).
-- The versioned enrollment contract governs where that requirement applies.
-  The settings contract is organization-wide
-  ([ADR-0040](0040-publish-the-repository-settings-contract.md)): it binds
-  every repository with an `enabled` declaration under
-  `organization/repositories/`, so a default branch enrolled after this ADR
-  carries the merge queue and the strict required status checks from its
-  enrollment, with no further ADR and no repository list to extend
-  ([enrollment spec](../specs/organization-repository-enrollment.md)).
-  [ADR-0076](0076-require-status-checks-on-every-default-branch.md#decision)
-  fixes the required check names and their coverage of the acceptance gate.
-  A repository list in a rollout record is the enrolled set at that record's
-  date, not the scope of the requirement.
 - The queue's parameters are part of the contract and applied by
   `scripts/apply-repo-settings.sh`: merge method `squash` (the organization
   squash-merges; the conventional pull-request title remains the commit
@@ -110,9 +98,6 @@ stays off: the queue entry is still a human's explicit act per pull request.
   `organization/schemas/v1/repository-settings.schema.json`,
   `scripts/apply-repo-settings.sh` (changed when this ADR is Accepted),
   [organization repository enrollment](../specs/organization-repository-enrollment.md)
-- Related: [ADR-0076](0076-require-status-checks-on-every-default-branch.md#decision)
-  — the required check names the queue re-runs, and the wider
-  required-checks baseline outside the enrollment
 - Snowcat side: [Snowcat ADR-0065](https://github.com/frostyard/snowcat/blob/main/docs/adr/0065-gate-worker-pull-requests-behind-bounded-review.md),
   [Snowcat ADR-0061](https://github.com/frostyard/snowcat/blob/main/docs/adr/0061-cure-pull-requests-as-bounded-per-head-work.md),
   the [queue operations runbook](https://github.com/frostyard/snowcat/blob/main/docs/design/queue-operations.md)

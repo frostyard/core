@@ -91,24 +91,13 @@ settings and labels. Only enrolled repositories were checked against it.
   gets none. The script runs as a dry run by default; an organization admin
   runs it with `--apply`. The script also creates the review-level labels
   that the pull-request triage uses.
-- **Checks are not strict, and no queue is added**, except in a repository
-  that carries the [ADR-0042](0042-adopt-a-merge-queue-on-the-default-branch.md#decision)
-  merge queue. The versioned enrollment contract governs that requirement
-  and its scope ([enrollment spec](../specs/organization-repository-enrollment.md)):
-  every repository with an `enabled` declaration carries the merge queue and
-  strict required status checks on its default branch, including one enrolled
-  after this ADR, and no list in this ADR bounds it. In such a repository the
-  checks are strict and the ruleset also has the `merge_queue` rule with the
-  parameters of ADR-0042 (`--merge-queue`); the script refuses a repository
-  that an organization does not own, and a required name whose workflow has
-  no `merge_group` trigger.
-- **The queue repository list is historical rollout context, not the rule's
-  scope.** This ADR's rollout named 6 repositories: the 5 that the 2026-11-09
-  survey above found on the ADR-0040 contract (core, updex, std, clix, firn),
-  and repogen, whose queue the
-  [pull-request triage rollout](../design/pr-triage-rollout.md) turns on. A
-  repository enrolled after that date carries the queue and the strict
-  checks through its declaration, with no edit to that list.
+- **Checks are not strict, and no queue is added**, except in the
+  repositories that run the ADR-0042 merge queue: core, updex, std, clix,
+  firn and repogen. There, the checks are strict and the ruleset also has
+  the `merge_queue` rule with the parameters of ADR-0042
+  (`--merge-queue`); the script refuses a repository that an organization
+  does not own, and a required name whose workflow has no `merge_group`
+  trigger.
 - **Repositories outside the ADR-0040 enrolment get required checks
   through this script, not through the whole settings contract.** Existing
   hand-made rulesets stay. GitHub requires each name of each ruleset that
