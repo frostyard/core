@@ -120,9 +120,12 @@ problem records) can still write records with it.
 pilothouse is retired, and its repository is archived. Its ID stays in
 `frostyard.problem/1`: rule 5 makes any change to the schema a new version,
 and dropping the value would reject documents that a version 1 reader must
-still accept. A conforming intake MUST keep accepting and validating a valid
-report that carries this ID, and triage MUST leave such a report unrouted
-because the repository is retired; the routing authority is problem-intake's
+still accept.
+
+Either retired ID stays valid in `frostyard.problem/1`. A conforming intake
+MUST keep accepting and validating a valid report that carries either ID, and
+triage MUST leave such a report unrouted because its repository is retired;
+the routing authority is problem-intake's
 [triage spec](https://github.com/frostyard/problem-intake/blob/main/docs/specs/triage.md).
 
 **Allowed Go frame modules (S8 `frames`).** A frame is a Go function name as
