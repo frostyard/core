@@ -172,6 +172,8 @@ test("B5: actionPinGaps wants a # vX.Y.Z, # vX.Y or # YYYY.MM.DD.N comment and 1
   assert.deepEqual(one(wf(`uses: Homebrew/actions/setup-homebrew@${hb} # v2026.11.30.1`)), { gaps: [], pins: 1 });
   assert.deepEqual(one(wf(`uses: Homebrew/actions/setup-homebrew@${hb} # 2028.02.29.1`)), { gaps: [], pins: 1 });
   assert.deepEqual(one(wf(`uses: Homebrew/actions/setup-homebrew@${hb} # 2024.02.29.3`)), { gaps: [], pins: 1 });
+  // A century leap day: 2000 is a leap year (divisible by 400).
+  assert.deepEqual(one(wf(`uses: Homebrew/actions/setup-homebrew@${hb} # 2000.02.29.1`)), { gaps: [], pins: 1 });
   assert.deepEqual(
     actionPinGaps([
       { name: "a.yml", text: wf(`uses: actions/checkout@${a} # v7.0.1`) },
@@ -193,6 +195,9 @@ test("B5: actionPinGaps wants a # vX.Y.Z, # vX.Y or # YYYY.MM.DD.N comment and 1
     // Calendar-shaped but impossible or malformed: a gap, as any other form.
     feb31: `uses: Homebrew/actions/setup-homebrew@${hb} # 2026.02.31.1`,
     nonLeapFeb29: `uses: Homebrew/actions/setup-homebrew@${hb} # 2027.02.29.1`,
+    centuryNonLeapFeb29: `uses: Homebrew/actions/setup-homebrew@${hb} # 1900.02.29.1`,
+    dayZero: `uses: Homebrew/actions/setup-homebrew@${hb} # 2026.11.00.1`,
+    monthZero: `uses: Homebrew/actions/setup-homebrew@${hb} # 2026.00.10.1`,
     day32: `uses: Homebrew/actions/setup-homebrew@${hb} # 2026.11.32.1`,
     month13: `uses: Homebrew/actions/setup-homebrew@${hb} # 2026.13.01.1`,
     yearZero: `uses: Homebrew/actions/setup-homebrew@${hb} # 0000.01.01.1`,

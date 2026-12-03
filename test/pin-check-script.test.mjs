@@ -48,7 +48,7 @@ const B = "b".repeat(40);
 const C = "c".repeat(40);
 const D = "d".repeat(40);
 
-function run({ workflows = {}, actions = {}, fixture = [] }) {
+function run({ workflows = {}, actions = {}, fixture = [], env = {} }) {
   const dir = mkdtempSync(path.join(tmpdir(), "pin-check-"));
   try {
     const bin = path.join(dir, "bin");
@@ -70,7 +70,7 @@ function run({ workflows = {}, actions = {}, fixture = [] }) {
     const result = spawnSync("bash", [path.join(dir, "check.sh")], {
       cwd: repo,
       encoding: "utf8",
-      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, PIN_FIXTURE: path.join(dir, "fixture") },
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, PIN_FIXTURE: path.join(dir, "fixture"), ...env },
     });
     return { status: result.status, stdout: result.stdout, stderr: result.stderr };
   } finally {
@@ -151,10 +151,12 @@ test("a calendar tag pin (# YYYY.MM.DD.N) is checked against the exact tag, peel
     fixture: [`tag ${homebrew} refs/tags/2026.11.30.1 ${C}`, `tag ${homebrew} refs/tags/2026.11.30.1^{} ${hb}`],
   });
   assert.equal(annotated.stderr, "");
+  assert.equal(annotated.stdout, "checked 1 pins, skipped 0\n");
   assert.equal(annotated.status, 0);
   // A leading v is allowed and falls back to the tag without it.
   const plain = run({ workflows: { "h.yml": pin("v2026.11.30.1") }, fixture: [`tag ${homebrew} refs/tags/2026.11.30.1 ${hb}`] });
   assert.equal(plain.stderr, "");
+  assert.equal(plain.stdout, "checked 1 pins, skipped 0\n");
   assert.equal(plain.status, 0);
   // Missing and mismatched tags fail, and a failing pin does not stop the rest.
   const missing = run({ workflows: { "h.yml": pin("2026.11.30.1") } });
@@ -168,18 +170,18 @@ test("a calendar tag pin (# YYYY.MM.DD.N) is checked against the exact tag, peel
 test("the calendar form needs a real Gregorian date: a leap day passes, an impossible day is skipped", () => {
   const hb = "b4c226ae32acab42c7c2c0745ad224a1e9958022";
   const homebrew = url("Homebrew/actions");
-  const days = ["2026.01.01.1", "2026.12.31.2", "2028.02.29.1", "2024.02.29.3"];
+  const days = ["2026.01.01.1", "2026.12.31.2", "2028.02.29.1", "2024.02.29.3", "2000.02.29.1"];
   const ok = run({
     workflows: { "h.yml": steps(...days.map((d) => `uses: Homebrew/actions/setup-homebrew@${hb} # ${d}`)) },
     fixture: days.map((d) => `tag ${homebrew} refs/tags/${d} ${hb}`),
   });
   assert.equal(ok.stderr, "");
-  assert.equal(ok.stdout, "checked 4 pins, skipped 0\n");
+  assert.equal(ok.stdout, "checked 5 pins, skipped 0\n");
   assert.equal(ok.status, 0);
   // An impossible day is rejected locally, before any upstream lookup: the
   // matching fixture tag resolves to the pinned SHA and still does not verify.
   const why = "the comment names no vX.Y[.Z] or YYYY.MM.DD.N tag and no BRANCH YYYY-MM-DD";
-  const impossible = ["2026.02.31.1", "2027.02.29.1", "2026.04.31.1"];
+  const impossible = ["2026.02.31.1", "2027.02.29.1", "2026.04.31.1", "1900.02.29.1", "2026.11.00.1"];
   const out = run({
     workflows: { "h.yml": steps(...impossible.map((d) => `uses: Homebrew/actions/setup-homebrew@${hb} # ${d}`)) },
     fixture: impossible.map((d) => `tag ${homebrew} refs/tags/${d} ${hb}`),
@@ -187,7 +189,7 @@ test("the calendar form needs a real Gregorian date: a leap day passes, an impos
   assert.equal(out.stderr, "");
   assert.equal(out.status, 0);
   assert.deepEqual(out.stdout.trimEnd().split("\n").slice(0, -1), impossible.map((d) => `skipped: Homebrew/actions/setup-homebrew@${hb} # ${d} (${why})`));
-  assert.equal(out.stdout.trimEnd().split("\n").at(-1), "checked 0 pins, skipped 3");
+  assert.equal(out.stdout.trimEnd().split("\n").at(-1), "checked 0 pins, skipped 5");
 });
 
 test("a malformed calendar comment and an arbitrary four-part version are skipped, never verified", () => {
@@ -207,6 +209,33 @@ test("a malformed calendar comment and an arbitrary four-part version are skippe
   const lines = out.stdout.trimEnd().split("\n");
   assert.deepEqual(lines.slice(0, -1), comments.map((c) => `skipped: Homebrew/actions/setup-homebrew@${hb} # ${c} (${why})`));
   assert.equal(lines.at(-1), `checked 0 pins, skipped ${comments.length}`);
+});
+
+test("under an en_US UTF-8 locale a non-ASCII date is skipped, checking continues and the later pin still fails", () => {
+  // A caller's UTF-8 locale makes a Bash `[0-9]` range match non-ASCII
+  // numerals, and converting such a date aborted the loop and exited 0. The
+  // script pins LC_ALL=C itself, so these dates are skipped and the walk goes on.
+  const hb = "b4c226ae32acab42c7c2c0745ad224a1e9958022";
+  const nonAscii = ["٢٠٢٦.١١.٣٠.١", "２０２６.１１.３０.１"];
+  const out = run({
+    env: { LC_ALL: "en_US.UTF-8", LANG: "en_US.UTF-8" },
+    workflows: {
+      "l.yml": steps(
+        ...nonAscii.map((c) => `uses: Homebrew/actions/setup-homebrew@${hb} # ${c}`),
+        `uses: actions/checkout@${C} # v7.0.0`,
+      ),
+    },
+  });
+  const why = "the comment names no vX.Y[.Z] or YYYY.MM.DD.N tag and no BRANCH YYYY-MM-DD";
+  const lines = out.stdout.trimEnd().split("\n");
+  assert.equal(lines.at(-1), "checked 1 pins, skipped 2");
+  assert.deepEqual(
+    lines.slice(0, -1),
+    nonAscii.map((c) => `skipped: Homebrew/actions/setup-homebrew@${hb} # ${c} (${why})`),
+  );
+  assert.equal(out.status, 1, "the later pin with a missing tag still fails the check");
+  assert.equal(out.stderr, `actions/checkout@${C}: tag v7.0.0 is missing upstream\n`);
+  assert.doesNotMatch(out.stderr, /arithmetic|invalid integer|syntax error/i);
 });
 
 test("a # vX.Y.Z pin fails when the tag names another commit or is missing", () => {

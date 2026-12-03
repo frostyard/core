@@ -256,7 +256,10 @@ func checkOneSHA(t *testing.T, shas map[string]map[string]bool) {
 
 The online check, as a script for a job of its own. It needs bash 4, `git`
 and an authenticated `gh` (`GH_TOKEN`). It reads lines, not YAML: what it
-cannot read, it reports instead of passing over:
+cannot read, it reports instead of passing over. It sets `LC_ALL=C` inside
+itself, because a caller's UTF-8 locale makes a `[0-9]` range match
+non-ASCII numerals such as `٢٠٢٦`, which a numeric conversion cannot read,
+and the caller's environment is otherwise untouched:
 
 ```bash
 #!/usr/bin/env bash
@@ -268,6 +271,12 @@ cannot read, it reports instead of passing over:
 # It prints every other pin, and every uses: key on a line it cannot read, as skipped.
 # Needs bash 4, git and an authenticated gh.
 set -euo pipefail
+# Pin this script to the C locale. A caller's UTF-8 locale makes a `[0-9]` range
+# in a regex match non-ASCII numerals (en_US.UTF-8 admits ٢٠٢٦), and a numeric
+# conversion of such a match aborts the loop; C keeps every match and every
+# integer ASCII. The assignment is in this process only: the caller's
+# environment is untouched.
+export LC_ALL=C
 status=0 checked=0 skipped=0
 declare -A seen
 # The comments the check resolves as an upstream tag: an ADR-0021 semver with
