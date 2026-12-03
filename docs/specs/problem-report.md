@@ -107,7 +107,7 @@ repository already uses ([ADR-0016](../adr/0016-reverse-dns-org-frostyard-identi
 | `org.frostyard.ChairLift` | frostyard/chairlift |
 | `org.frostyard.nsl` | frostyard/nsl |
 | `org.frostyard.intuneme` | frostyard/intuneme |
-| `org.frostyard.pilothouse` | frostyard/pilothouse (retired) |
+| `org.frostyard.pilothouse` | frostyard/pilothouse (retired 2026-12-02) |
 | `org.frostyard.Frostmail` | frostyard/frostmail |
 | `org.frostyard.Frostnotes` | frostyard/frostnotes |
 | `org.frostyard.Frostread` | frostyard/frostread (retired 2026-11-14) |
@@ -120,9 +120,10 @@ problem records) can still write records with it.
 pilothouse is retired, and its repository is archived. Its ID stays in
 `frostyard.problem/1`: rule 5 makes any change to the schema a new version,
 and dropping the value would reject documents that a version 1 reader must
-still accept. The intake accepts such a report and validates it by this
-spec, but it is unrouted: no repository receives it, and no fault issue is
-filed for it.
+still accept. A conforming intake MUST keep accepting and validating a valid
+report that carries this ID, and triage MUST leave such a report unrouted
+because the repository is retired; the routing authority is problem-intake's
+[triage spec](https://github.com/frostyard/problem-intake/blob/main/docs/specs/triage.md).
 
 **Allowed Go frame modules (S8 `frames`).** A frame is a Go function name as
 the runtime prints it, with no file path, line or argument. Its import path
