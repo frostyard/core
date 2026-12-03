@@ -165,20 +165,29 @@ test("a calendar tag pin (# YYYY.MM.DD.N) is checked against the exact tag, peel
   assert.equal(wrong.stderr, `Homebrew/actions/setup-homebrew@${hb}: tag 2026.11.30.1 is ${D} upstream\n`);
 });
 
-test("the calendar form's month and day bounds are inclusive and the day is not validated", () => {
+test("the calendar form needs a real Gregorian date: a leap day passes, an impossible day is skipped", () => {
   const hb = "b4c226ae32acab42c7c2c0745ad224a1e9958022";
   const homebrew = url("Homebrew/actions");
-  const tags = ["2026.01.01.1", "2026.12.31.2"].map((t) => `tag ${homebrew} refs/tags/${t} ${hb}`);
+  const days = ["2026.01.01.1", "2026.12.31.2", "2028.02.29.1", "2024.02.29.3"];
   const ok = run({
-    workflows: { "h.yml": steps(`uses: Homebrew/actions/setup-homebrew@${hb} # 2026.01.01.1`, `uses: Homebrew/actions/setup-homebrew@${hb} # 2026.12.31.2`) },
-    fixture: tags,
+    workflows: { "h.yml": steps(...days.map((d) => `uses: Homebrew/actions/setup-homebrew@${hb} # ${d}`)) },
+    fixture: days.map((d) => `tag ${homebrew} refs/tags/${d} ${hb}`),
   });
   assert.equal(ok.stderr, "");
-  assert.equal(ok.stdout, "checked 2 pins, skipped 0\n");
-  // A calendar-shaped impossible date is checked, so it fails when no tag resolves.
-  const impossible = run({ workflows: { "h.yml": steps(`uses: Homebrew/actions/setup-homebrew@${hb} # 2026.02.31.1`) } });
-  assert.equal(impossible.status, 1);
-  assert.equal(impossible.stderr, `Homebrew/actions/setup-homebrew@${hb}: tag 2026.02.31.1 is missing upstream\n`);
+  assert.equal(ok.stdout, "checked 4 pins, skipped 0\n");
+  assert.equal(ok.status, 0);
+  // An impossible day is rejected locally, before any upstream lookup: the
+  // matching fixture tag resolves to the pinned SHA and still does not verify.
+  const why = "the comment names no vX.Y[.Z] or YYYY.MM.DD.N tag and no BRANCH YYYY-MM-DD";
+  const impossible = ["2026.02.31.1", "2027.02.29.1", "2026.04.31.1"];
+  const out = run({
+    workflows: { "h.yml": steps(...impossible.map((d) => `uses: Homebrew/actions/setup-homebrew@${hb} # ${d}`)) },
+    fixture: impossible.map((d) => `tag ${homebrew} refs/tags/${d} ${hb}`),
+  });
+  assert.equal(out.stderr, "");
+  assert.equal(out.status, 0);
+  assert.deepEqual(out.stdout.trimEnd().split("\n").slice(0, -1), impossible.map((d) => `skipped: Homebrew/actions/setup-homebrew@${hb} # ${d} (${why})`));
+  assert.equal(out.stdout.trimEnd().split("\n").at(-1), "checked 0 pins, skipped 3");
 });
 
 test("a malformed calendar comment and an arbitrary four-part version are skipped, never verified", () => {
@@ -187,7 +196,7 @@ test("a malformed calendar comment and an arbitrary four-part version are skippe
   // Each comment is followed by a fixture tag of that exact text naming the
   // pinned commit: a shape the checker does not read as a version comment
   // stays skipped even when the tag resolves.
-  const comments = ["2026.13.01.1", "2026.11.32.1", "2026.00.10.1", "2026.1.30.1", "26.11.30.1", "2026.11.30.1.2", "v7.0.1.2", "2026.11.30.1 (latest)"];
+  const comments = ["2026.13.01.1", "2026.11.32.1", "2026.00.10.1", "0000.01.01.1", "2026.1.30.1", "26.11.30.1", "2026.11.30.1.2", "v7.0.1.2", "2026.11.30.1 (latest)"];
   const out = run({
     workflows: { "h.yml": steps(...comments.map((c) => `uses: Homebrew/actions/setup-homebrew@${hb} # ${c}`)) },
     fixture: comments.map((c) => `tag ${homebrew} refs/tags/${c} ${hb}`),

@@ -121,20 +121,20 @@ job that checks each `# vX.Y.Z` comment against its tag upstream.
   back to `4.1.0` then.
 - **A calendar comment is `# YYYY.MM.DD.N`**, the tag form Homebrew uses
   (`Homebrew/actions` tags `2026.11.30.1`): exactly 4 dot-separated numeric
-  fields — a 4-digit year, a zero-padded 2-digit month `01`–`12`, a
+  fields — a year `0001`–`9999`, a zero-padded 2-digit month `01`–`12`, a
   zero-padded 2-digit day `01`–`31`, and a revision of 1 or more digits —
   with an optional leading `v` (`# v2026.11.30.1` names `v2026.11.30.1`
-  or, when upstream has no such tag, `2026.11.30.1`). It is checked like
-  `# vX.Y.Z`: the exact tag must resolve to the full 40-hex pinned commit,
-  through the same `git ls-remote` call and peeled `^{}` entry, and a tag
-  that names another commit or is missing fails. The fields are bounded but
-  the date is not validated, so a calendar-shaped impossible date such as
-  `2026.02.31.1` is checked and fails because no such tag resolves; it
-  never passes on its shape. The form is not a general 4-part version:
-  `# v7.0.1.2`, `# 2026.13.01.1`, `# 2026.1.30.1`, `# 26.11.30.1` and
-  `# 2026.11.30.1.2` are not version comments and stay skipped. The Go
-  walker below and core's row B5 read only the `# vX.Y[.Z]` forms; a
-  repository that pins a calendar-tagged action extends its own reader.
+  or, when upstream has no such tag, `2026.11.30.1`). The date must be a
+  real Gregorian date, so `2026.02.31.1`, `2027.02.29.1` (a Feb 29 of a
+  non-leap year), `2026.13.01.1` and `0000.01.01.1` are not calendar
+  comments: each is skipped before any upstream lookup, even when a tag of
+  that text exists. `2028.02.29.1` is a calendar comment. A calendar pin is
+  checked like `# vX.Y.Z`: the exact tag must resolve to the full 40-hex
+  pinned commit, through the same `git ls-remote` call and peeled `^{}`
+  entry, and a tag that names another commit or is missing fails. The form
+  is not a general 4-part version: `# v7.0.1.2`, `# 2026.1.30.1`,
+  `# 26.11.30.1` and `# 2026.11.30.1.2` are not version comments and stay
+  skipped. The Go walker below and core's row B5 apply the same rule.
 - This amends 1 statement of ADR-0021, "with the human-readable version
   kept as a trailing comment (`# vX.Y.Z`)": the comment may also be
   `# vX.Y` when upstream's release tags have 2 parts, or `# YYYY.MM.DD.N`
@@ -195,13 +195,29 @@ job that checks each `# vX.Y.Z` comment against its tag upstream.
   request, its Go example and its alternatives.
 
 The repository-wide check in Go, as an addition to the ADR-0021 walker
-that already parses each workflow with `gopkg.in/yaml.v3`:
+that already parses each workflow with `gopkg.in/yaml.v3` (`time` is from
+the standard library; `time.Parse` rejects a day out of range for its
+month and year):
 
 ```go
 var (
-	actionPin      = regexp.MustCompile(`^([^@]+)@([0-9a-f]{40})$`)
-	versionComment = regexp.MustCompile(`^# v\d+\.\d+(\.\d+)?$`)
+	actionPin       = regexp.MustCompile(`^([^@]+)@([0-9a-f]{40})$`)
+	tagComment      = regexp.MustCompile(`^# v\d+\.\d+(\.\d+)?$`)
+	calendarComment = regexp.MustCompile(`^# v?([0-9]{4})\.([0-9]{2})\.([0-9]{2})\.[0-9]+$`)
 )
+
+// isCalendarComment reports whether c is a `# v?YYYY.MM.DD.N` calendar
+// comment for a real Gregorian date in years 0001-9999. An impossible day
+// (Feb 31, a Feb 29 of a non-leap year) fails the parse, so the pin is
+// skipped before any upstream lookup.
+func isCalendarComment(c string) bool {
+	m := calendarComment.FindStringSubmatch(c)
+	if m == nil {
+		return false
+	}
+	t, err := time.Parse("2006.01.02", m[1]+"."+m[2]+"."+m[3])
+	return err == nil && t.Year() >= 1
+}
 
 // checkPin runs on the value node of every uses: key of every workflow.
 // shas collects the SHAs of each action.
@@ -218,8 +234,8 @@ func checkPin(t *testing.T, path string, value *yaml.Node, shas map[string]map[s
 		if value.LineComment == "" {
 			t.Errorf("%s:%d: %s has no comment", path, value.Line, action)
 		}
-	case !versionComment.MatchString(value.LineComment):
-		t.Errorf("%s:%d: %s has comment %q, want # vX.Y.Z or # vX.Y", path, value.Line, action, value.LineComment)
+	case !tagComment.MatchString(value.LineComment) && !isCalendarComment(value.LineComment):
+		t.Errorf("%s:%d: %s has comment %q, want # vX.Y.Z, # vX.Y or # YYYY.MM.DD.N", path, value.Line, action, value.LineComment)
 	}
 	if shas[action] == nil {
 		shas[action] = map[string]bool{}
@@ -255,10 +271,23 @@ set -euo pipefail
 status=0 checked=0 skipped=0
 declare -A seen
 # The comments the check resolves as an upstream tag: an ADR-0021 semver with
-# or without its leading v, and Homebrew's calendar date plus revision, whose
-# month and day fields must be zero-padded and in range.
+# or without its leading v, and Homebrew's calendar date plus revision.
+# A calendar comment names a real Gregorian date in years 0001-9999: the month
+# and day are zero-padded and in range, and an impossible day (Feb 31, a Feb 29
+# of a non-leap year) is no calendar comment, so it is skipped before any
+# upstream lookup, even when a tag of that text exists.
 tag_comment='^v?[0-9]+\.[0-9]+(\.[0-9]+)?$'
-calendar_comment='^v?[0-9]{4}\.(0[1-9]|1[0-2])\.(0[1-9]|[12][0-9]|3[01])\.[0-9]+$'
+is_calendar_comment() {
+	[[ $1 =~ ^v?([0-9]{4})\.([0-9]{2})\.([0-9]{2})\.[0-9]+$ ]] || return 1
+	local year=$((10#${BASH_REMATCH[1]})) month=$((10#${BASH_REMATCH[2]})) day=$((10#${BASH_REMATCH[3]}))
+	(( year >= 1 && month >= 1 && month <= 12 )) || return 1
+	local -a month_days=(31 28 31 30 31 30 31 31 30 31 30 31)
+	local last=${month_days[month - 1]}
+	if (( month == 2 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) )); then
+		last=29
+	fi
+	(( day >= 1 && day <= last ))
+}
 # 1 line `[- ]uses: VALUE [# COMMENT]`; the key may be quoted, the value may be quoted.
 pin='^[[:space:]]*(-[[:space:]]+)?(uses|"uses"|'\''uses'\'')[[:space:]]*:[[:space:]]+([^][:space:]#|>{}&*!"'\''[][^[:space:]]*|"[^"]*"|'\''[^'\'']*'\'')([[:space:]]+#[[:space:]]*(.*))?$'
 while IFS= read -r hit; do
@@ -280,7 +309,7 @@ while IFS= read -r hit; do
 	tag='' branch='' why=''
 	if [[ ! $ref =~ ^[^./][^@]*/[^@]+@[0-9a-f]{40}$ ]]; then
 		why="not OWNER/REPO[/PATH]@SHA"
-	elif [[ $comment =~ $tag_comment ]] || [[ $comment =~ $calendar_comment ]]; then
+	elif [[ $comment =~ $tag_comment ]] || is_calendar_comment "$comment"; then
 		tag=$comment
 	elif [[ $ref == frostyard/core/.github/workflows/* ]]; then
 		branch=main
@@ -335,9 +364,8 @@ exit "$status"
 - Core's `test/repository-baseline.test.mjs` (row B5) asserts the
   `# vX.Y.Z` or `# vX.Y` comment and 1 SHA for each action across core's
   workflows, since core dropped its literal `dependabot/fetch-metadata` SHA
-  with ADR-0088. Its reader is a second copy of the comment rule and does
-  not know the calendar form: a workflow in core that pins a
-  calendar-tagged action is a B5 gap until that reader is extended.
+  with ADR-0088. Its reader applies the same comment rule, calendar form
+  included.
   `test/pin-check-script.test.mjs` runs the script above, read from this
   file, with stand-ins for `git` and `gh`.
 - New obligations: the owners of the files listed in the pull request that
@@ -375,8 +403,9 @@ exit "$status"
 - **Accept any `# X.Y.Z.W` comment:** `# v7.0.1.2` would be checked against
   a tag that a semver-tagged upstream never has, so the pin would fail, and
   a typo of a calendar tag would read as a version. The form is bounded to
-  a 4-digit year, a 2-digit zero-padded month and day in range, and a
-  revision, so only a tag that upstream could have is checked.
+  a year `0001`–`9999`, a 2-digit zero-padded month and day, a real
+  Gregorian date, and a revision, so only a tag that upstream could have is
+  checked.
 - **A "superseded" field in correction records:** ADR-0081 keeps records
   append-only, and a field would need a schema change in every repository;
   the new record's text says which record wins.

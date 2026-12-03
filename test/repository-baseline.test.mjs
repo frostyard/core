@@ -102,9 +102,30 @@ test("B5: checkoutCredentials flags each checkout step that keeps credentials", 
 });
 
 // B5 (ADR-0090): read with the yaml parser, every OWNER/REPO[/PATH]@SHA pin of
-// the given workflows carries a # vX.Y.Z or # vX.Y comment on its line (a frostyard/core
-// reusable workflow pin only a comment, as core has no release tags), and each
-// action has 1 SHA across all of them. Returns the gaps and the pins counted.
+// the given workflows carries a # vX.Y.Z, # vX.Y or # YYYY.MM.DD.N comment on
+// its line (a frostyard/core reusable workflow pin only a comment, as core has
+// no release tags), and each action has 1 SHA across all of them. Returns the
+// gaps and the pins counted.
+
+// A # v?YYYY.MM.DD.N comment is a calendar version only when its date is a
+// real Gregorian date in years 0001-9999: a zero-padded month and day in
+// range, a Feb 29 only in a leap year, and a numeric revision. An impossible
+// day (Feb 31, a Feb 29 of a non-leap year) is not a calendar comment, so the
+// pin is reported like any other malformed form, before any upstream lookup.
+const calendarComment = /^v?(\d{4})\.(\d{2})\.(\d{2})\.\d+$/;
+
+export function isCalendarComment(comment) {
+  const match = calendarComment.exec(comment);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const monthDays = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= monthDays[month - 1];
+}
+
 export function actionPinGaps(files) {
   const gaps = [];
   const shas = new Map();
@@ -120,8 +141,8 @@ export function actionPinGaps(files) {
         pins++;
         if (action.startsWith("frostyard/core/.github/workflows/")) {
           if (!comment) gaps.push(`${name}: ${action} has no comment`);
-        } else if (!/^v\d+\.\d+(\.\d+)?$/.test(comment)) {
-          gaps.push(`${name}: ${action} has comment "${comment}", want # vX.Y.Z or # vX.Y`);
+        } else if (!/^v\d+\.\d+(\.\d+)?$/.test(comment) && !isCalendarComment(comment)) {
+          gaps.push(`${name}: ${action} has comment "${comment}", want # vX.Y.Z, # vX.Y or # YYYY.MM.DD.N`);
         }
         if (!shas.has(action)) shas.set(action, new Set());
         shas.get(action).add(sha);
@@ -134,7 +155,7 @@ export function actionPinGaps(files) {
   return { gaps, pins };
 }
 
-test("B5: actionPinGaps wants a # vX.Y.Z or # vX.Y comment and 1 SHA for each action", () => {
+test("B5: actionPinGaps wants a # vX.Y.Z, # vX.Y or # YYYY.MM.DD.N comment and 1 SHA for each action", () => {
   const a = "a".repeat(40);
   const b = "b".repeat(40);
   const wf = (...steps) => `jobs:\n  j:\n    steps:\n${steps.map((s) => `      - ${s}\n`).join("")}`;
@@ -143,6 +164,14 @@ test("B5: actionPinGaps wants a # vX.Y.Z or # vX.Y comment and 1 SHA for each ac
   assert.deepEqual(one(wf(`uses: "actions/checkout@${a}" # v7.0.1`)), { gaps: [], pins: 1 });
   // ADR-0090: an upstream whose releases have 2 parts (r2-upload-action v1.5).
   assert.deepEqual(one(wf(`uses: ryand56/r2-upload-action@${a} # v1.5`)), { gaps: [], pins: 1 });
+  // ADR-0090: an upstream whose releases are calendar dates with a revision
+  // (Homebrew/actions tags 2026.11.30.1), with or without the leading v, and a
+  // real leap day.
+  const hb = "b4c226ae32acab42c7c2c0745ad224a1e9958022";
+  assert.deepEqual(one(wf(`uses: Homebrew/actions/setup-homebrew@${hb} # 2026.11.30.1`)), { gaps: [], pins: 1 });
+  assert.deepEqual(one(wf(`uses: Homebrew/actions/setup-homebrew@${hb} # v2026.11.30.1`)), { gaps: [], pins: 1 });
+  assert.deepEqual(one(wf(`uses: Homebrew/actions/setup-homebrew@${hb} # 2028.02.29.1`)), { gaps: [], pins: 1 });
+  assert.deepEqual(one(wf(`uses: Homebrew/actions/setup-homebrew@${hb} # 2024.02.29.3`)), { gaps: [], pins: 1 });
   assert.deepEqual(
     actionPinGaps([
       { name: "a.yml", text: wf(`uses: actions/checkout@${a} # v7.0.1`) },
@@ -161,11 +190,21 @@ test("B5: actionPinGaps wants a # vX.Y.Z or # vX.Y comment and 1 SHA for each ac
     branch: `uses: actions/checkout@${a} # main 2026-11-09`,
     nextLine: `uses: actions/checkout@${a}\n        # v7.0.1`,
     trailingText: `uses: actions/checkout@${a} # v7.0.1 (latest)`,
+    // Calendar-shaped but impossible or malformed: a gap, as any other form.
+    feb31: `uses: Homebrew/actions/setup-homebrew@${hb} # 2026.02.31.1`,
+    nonLeapFeb29: `uses: Homebrew/actions/setup-homebrew@${hb} # 2027.02.29.1`,
+    day32: `uses: Homebrew/actions/setup-homebrew@${hb} # 2026.11.32.1`,
+    month13: `uses: Homebrew/actions/setup-homebrew@${hb} # 2026.13.01.1`,
+    yearZero: `uses: Homebrew/actions/setup-homebrew@${hb} # 0000.01.01.1`,
+    unpaddedMonth: `uses: Homebrew/actions/setup-homebrew@${hb} # 2026.1.30.1`,
+    shortYear: `uses: Homebrew/actions/setup-homebrew@${hb} # 26.11.30.1`,
+    fiveFields: `uses: Homebrew/actions/setup-homebrew@${hb} # 2026.11.30.1.2`,
+    calendarTrailingText: `uses: Homebrew/actions/setup-homebrew@${hb} # 2026.11.30.1 (latest)`,
   };
   for (const [name, step] of Object.entries(comment)) {
     const { gaps } = one(wf(step));
     assert.equal(gaps.length, 1, name);
-    assert.match(gaps[0], /^w\.yml: actions\/checkout has comment ".*", want # vX\.Y\.Z or # vX\.Y$/, name);
+    assert.match(gaps[0], /^w\.yml: [^ ]+ has comment ".*", want # vX\.Y\.Z, # vX\.Y or # YYYY\.MM\.DD\.N$/, name);
   }
   assert.deepEqual(
     actionPinGaps([
