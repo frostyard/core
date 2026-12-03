@@ -68,4 +68,4 @@ Inter is referenced by the source as a system/stack font; no font binaries ship 
 
 ### Intentional additions
 - `SectionHeading` — wraps the eyebrow+h2+lede pattern repeated on every page (direct extraction, not invention).
-- `--state-ok/warn/danger` tokens — admin surfaces (Pilothouse) need state colors the marketing site never uses; hues are cold-shifted to stay in palette.
+- `--state-ok/warn/danger` tokens — admin surfaces need state colors the marketing site never uses; hues are cold-shifted to stay in palette.

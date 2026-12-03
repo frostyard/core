@@ -118,10 +118,11 @@ version, and an installed copy of its last release (its `readd` writes
 problem records) can still write records with it.
 
 pilothouse is retired, and its repository is archived. Its ID stays in
-`frostyard.problem/1` for the same reason: an installed copy of its last
-release can still write records with it. The intake accepts such a report
-and validates it by this spec, but it is unrouted: no repository receives
-it, and no fault issue is filed for it.
+`frostyard.problem/1`: rule 5 makes any change to the schema a new version,
+and dropping the value would reject documents that a version 1 reader must
+still accept. The intake accepts such a report and validates it by this
+spec, but it is unrouted: no repository receives it, and no fault issue is
+filed for it.
 
 **Allowed Go frame modules (S8 `frames`).** A frame is a Go function name as
 the runtime prints it, with no file path, line or argument. Its import path
