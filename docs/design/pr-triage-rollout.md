@@ -1,5 +1,19 @@
 # PR triage rollout: settings runbook
 
+**Scope of the queue rule.** The 6 repositories that this runbook records
+with a merge queue (frostyard/core, updex, std, clix, firn and repogen) are
+historical rollout context, not a closed list. The merge queue and the
+strict required status checks apply to every enrolled default branch through
+the versioned
+[repository settings contract](../specs/organization-repository-enrollment.md#repository-settings-contract),
+including a repository enrolled after this runbook
+([ADR-0042](../adr/0042-adopt-a-merge-queue-on-the-default-branch.md#decision)).
+The wider required-checks baseline of
+[ADR-0076](../adr/0076-require-status-checks-on-every-default-branch.md#decision)
+stands unchanged for every repository it names, enrolled or not: rules N1 to
+N5, row B18, and the exemptions. Every table below records the state at its
+own date.
+
 **Status:** Rollout complete (3 of 3 steps), checked on 2026-11-13.
 `node scripts/required-checks-survey.mjs` over the 34 repositories of the
 [rollout check](#rollout-check-2026-11-09), read only at
