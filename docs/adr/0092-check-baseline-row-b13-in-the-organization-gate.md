@@ -144,3 +144,5 @@
   [ADR-0091](0091-run-no-claude-code-action-in-frostyard-workflows.md)
 - Related: [ADR-0043](0043-pin-repository-tools-in-mise-and-name-the-verify-gate.md)
   (the organization gate)
+- Amended in part by: [ADR-0093](0093-exempt-exact-tracked-fixture-manifests-from-row-b13.md)
+  (row B13: an exact tracked fixture manifest path may be exempt)

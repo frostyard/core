@@ -1,6 +1,8 @@
 import path from "node:path";
 import { parse } from "yaml";
 
+import { B13_MANIFEST_EXEMPTIONS } from "./b13-manifest-exemptions.mjs";
+
 // stripComment is a YAML line without its comment: from an unquoted # at the
 // start or after a blank.
 function stripComment(line) {
@@ -26,11 +28,59 @@ export const MANIFESTS = new Map([
   ["Dockerfile", "docker"],
   ["Containerfile", "docker"],
 ]);
-export function missingEcosystems(files, dependabotText) {
+const REPOSITORY = /^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+const BLOB_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+
+// An exempt path (ADR-0093) is exact: a normalized repository-relative POSIX
+// path whose basename is a manifest. A loose form (a glob, a wildcard, a
+// directory, a prefix, a traversal segment) is not a path the registry can
+// exempt, so it is rejected and nothing is skipped for it.
+function isExactManifestPath(file) {
+  if (typeof file !== "string" || file.length === 0 || file !== file.trim()) return false;
+  if (!MANIFESTS.has(path.posix.basename(file))) return false;
+  if (/[\0\\*?\[\]{}!\s]/.test(file)) return false;
+  if (file.startsWith("/") || file.endsWith("/") || file.includes("//")) return false;
+  if (file.split("/").some((segment) => segment === "" || segment === "." || segment === "..")) return false;
+  return path.posix.normalize(file) === file;
+}
+
+// The exact path-to-blob-SHA pairs that 1 repository's registry exempts. A
+// call without a repository, an entry for no repository, a value that is not
+// a list, a malformed path or SHA, and a duplicate path (also with differing
+// SHAs) all exempt nothing (fail closed).
+export function exemptManifestBlobs(repository, registry = B13_MANIFEST_EXEMPTIONS) {
+  if (typeof repository !== "string" || !REPOSITORY.test(repository)) return new Map();
+  if (registry === null || typeof registry !== "object" || !Object.hasOwn(registry, repository)) return new Map();
+  const entries = registry[repository];
+  if (!Array.isArray(entries)) return new Map();
+  const counts = new Map();
+  for (const entry of entries) {
+    if (entry === null || typeof entry !== "object") continue;
+    if (!isExactManifestPath(entry.path)) continue;
+    const state = counts.get(entry.path) ?? { count: 0, sha: null };
+    state.count += 1;
+    if (state.count > 1) state.sha = null;
+    else if (typeof entry.sha === "string" && BLOB_SHA.test(entry.sha)) state.sha = entry.sha;
+    counts.set(entry.path, state);
+  }
+  const exempt = new Map();
+  for (const [entryPath, state] of counts) {
+    if (state.count === 1 && state.sha !== null) exempt.set(entryPath, state.sha);
+  }
+  return exempt;
+}
+
+export function missingEcosystems(files, dependabotText, repository) {
   const required = new Set(["github-actions"]);
+  const exempt = exemptManifestBlobs(repository);
   for (const file of files) {
-    if (file.startsWith(".agents/skills/") || file.includes("node_modules/")) continue;
-    const ecosystem = MANIFESTS.get(path.basename(file));
+    const filePath = typeof file === "string" ? file : file?.path;
+    if (typeof filePath !== "string") continue;
+    if (filePath.startsWith(".agents/skills/") || filePath.includes("node_modules/")) continue;
+    // Both the exact path and the reviewed blob SHA must match. A path-only
+    // caller has no blob data and keeps counting every manifest.
+    if (typeof file !== "string" && exempt.has(filePath) && exempt.get(filePath) === file.sha) continue;
+    const ecosystem = MANIFESTS.get(path.basename(filePath));
     if (ecosystem) required.add(ecosystem);
   }
   // A line's comment is not part of its value, as ungroupedEntries reads it.
@@ -186,10 +236,12 @@ export function entryGaps(dependabotText) {
   return failing;
 }
 
-// Row B13 (ADR-0075, ADR-0089): report each Dependabot gap once.
-export function dependabotGaps(files, dependabotText) {
+// Row B13 (ADR-0075, ADR-0089): report each Dependabot gap once. The optional
+// repository ("OWNER/REPO") enables the exact path and reviewed blob SHA
+// exemptions of ADR-0093; without it every manifest counts, as before.
+export function dependabotGaps(files, dependabotText, repository) {
   return [...new Set([
-    ...missingEcosystems(files, dependabotText).map((e) => `no entry for ${e}`),
+    ...missingEcosystems(files, dependabotText, repository).map((e) => `no entry for ${e}`),
     ...ungroupedEntries(dependabotText).map((u) => (u === "(unparsed) updates"
       ? u : `${u}: not exactly 1 ["*"] group`)),
     ...entryGaps(dependabotText),
