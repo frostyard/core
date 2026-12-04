@@ -281,6 +281,48 @@ for (const [name, text, expected, files] of [
   });
 }
 
+const PROBLEM_INTAKE_FIXTURES = [
+  "test/fixtures/triage/repos/frostyard__chairlift/v0.14.0/go.mod",
+  "test/fixtures/triage/repos/frostyard__chairlift/v0.15.0/go.mod",
+  "test/fixtures/triage/repos/frostyard__chairlift/v2.0.0/go.mod",
+  "test/fixtures/triage/repos/frostyard__nsl/v0.9.2/app/src-tauri/Cargo.toml",
+  "test/fixtures/triage/repos/frostyard__nsl/v0.9.3/app/src-tauri/Cargo.toml",
+];
+
+async function checkB13For(owner, name, files) {
+  const tree = JSON.stringify({
+    truncated: false,
+    tree: [DEPENDABOT_PATH, ...files].map((filePath) => ({ path: filePath, type: "blob" })),
+  });
+  const fetchImpl = fakeFetch(conformant(owner, name, {
+    [DEPENDABOT_PATH]: DEPENDABOT_YML + DEPENDABOT_ENTRY.replace("github-actions", "npm"),
+    ":tree": { status: 200, body: tree },
+  }));
+  const [result] = await checkFleetConventions(fetchImpl, "", [{ owner, name }]);
+  return result.failures;
+}
+
+test("B13 exempts the exact problem-intake fixture manifests through the gate", async () => {
+  assert.deepEqual(
+    await checkB13For("frostyard", "problem-intake", [...PROBLEM_INTAKE_FIXTURES, "package.json"]),
+    [],
+  );
+});
+
+test("B13 gives another repository with the same fixture paths no exemption", async () => {
+  assert.deepEqual(
+    await checkB13For("frostyard", "another-repo", [...PROBLEM_INTAKE_FIXTURES, "package.json"]),
+    ["B13: no entry for cargo", "B13: no entry for gomod"],
+  );
+});
+
+test("B13 reports a real manifest beside an exempt fixture path", async () => {
+  assert.deepEqual(
+    await checkB13For("frostyard", "problem-intake", [...PROBLEM_INTAKE_FIXTURES, "package.json", "test/fixtures/triage/repos/go.mod"]),
+    ["B13: no entry for gomod"],
+  );
+});
+
 test("B13 reports a missing Dependabot file without fetching the tree", async () => {
   const fetchImpl = fakeFetch(conformant("frostyard", "repo", { [DEPENDABOT_PATH]: null }));
   assert.deepEqual(await checkB13(fetchImpl), ["B13: .github/dependabot.yml missing"]);

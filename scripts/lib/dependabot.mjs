@@ -1,6 +1,8 @@
 import path from "node:path";
 import { parse } from "yaml";
 
+import { B13_MANIFEST_EXEMPTIONS } from "./b13-manifest-exemptions.mjs";
+
 // stripComment is a YAML line without its comment: from an unquoted # at the
 // start or after a blank.
 function stripComment(line) {
@@ -26,10 +28,43 @@ export const MANIFESTS = new Map([
   ["Dockerfile", "docker"],
   ["Containerfile", "docker"],
 ]);
-export function missingEcosystems(files, dependabotText) {
+const REPOSITORY = /^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+
+// An exempt path (ADR-0093) is exact: a normalized repository-relative POSIX
+// path whose basename is a manifest. A loose form (a glob, a wildcard, a
+// directory, a prefix, a traversal segment) is not a path the registry can
+// exempt, so it is rejected and nothing is skipped for it.
+function isExactManifestPath(file) {
+  if (typeof file !== "string" || file.length === 0 || file !== file.trim()) return false;
+  if (!MANIFESTS.has(path.posix.basename(file))) return false;
+  if (/[\0\\*?\[\]{}!\s]/.test(file)) return false;
+  if (file.startsWith("/") || file.endsWith("/") || file.includes("//")) return false;
+  if (file.split("/").some((segment) => segment === "" || segment === "." || segment === "..")) return false;
+  return path.posix.normalize(file) === file;
+}
+
+// The exact paths that 1 repository's registry entry exempts. A call without a
+// repository, an entry for no repository, a value that is not a list, and a
+// malformed or duplicate path all exempt nothing (fail closed).
+export function exemptManifestPaths(repository, registry = B13_MANIFEST_EXEMPTIONS) {
+  if (typeof repository !== "string" || !REPOSITORY.test(repository)) return new Set();
+  if (registry === null || typeof registry !== "object" || !Object.hasOwn(registry, repository)) return new Set();
+  const entries = registry[repository];
+  if (!Array.isArray(entries)) return new Set();
+  const counts = new Map();
+  for (const entry of entries) {
+    if (!isExactManifestPath(entry)) continue;
+    counts.set(entry, (counts.get(entry) ?? 0) + 1);
+  }
+  return new Set([...counts].filter(([, count]) => count === 1).map(([entry]) => entry));
+}
+
+export function missingEcosystems(files, dependabotText, repository) {
   const required = new Set(["github-actions"]);
+  const exempt = exemptManifestPaths(repository);
   for (const file of files) {
     if (file.startsWith(".agents/skills/") || file.includes("node_modules/")) continue;
+    if (exempt.has(file)) continue;
     const ecosystem = MANIFESTS.get(path.basename(file));
     if (ecosystem) required.add(ecosystem);
   }
@@ -186,10 +221,12 @@ export function entryGaps(dependabotText) {
   return failing;
 }
 
-// Row B13 (ADR-0075, ADR-0089): report each Dependabot gap once.
-export function dependabotGaps(files, dependabotText) {
+// Row B13 (ADR-0075, ADR-0089): report each Dependabot gap once. The optional
+// repository ("OWNER/REPO") enables the exact manifest exemptions of
+// ADR-0093; without it every manifest counts, as before.
+export function dependabotGaps(files, dependabotText, repository) {
   return [...new Set([
-    ...missingEcosystems(files, dependabotText).map((e) => `no entry for ${e}`),
+    ...missingEcosystems(files, dependabotText, repository).map((e) => `no entry for ${e}`),
     ...ungroupedEntries(dependabotText).map((u) => (u === "(unparsed) updates"
       ? u : `${u}: not exactly 1 ["*"] group`)),
     ...entryGaps(dependabotText),

@@ -127,6 +127,13 @@ names what the decision binds in core and where it lives here.
   — `npm run check:fleet` checks row B13 on core's default branch with
   `dependabotGaps` in [scripts/lib/dependabot.mjs](../scripts/lib/dependabot.mjs),
   as on the other enabled repositories.
+- [ADR-0093 — Exempt exact tracked fixture manifests from row B13](adr/0093-exempt-exact-tracked-fixture-manifests-from-row-b13.md)
+  — the core-owned registry
+  [scripts/lib/b13-manifest-exemptions.mjs](../scripts/lib/b13-manifest-exemptions.mjs)
+  maps an exact `OWNER/REPO` to exact manifest paths reviewed as synthetic
+  input data; `missingEcosystems` in
+  [scripts/lib/dependabot.mjs](../scripts/lib/dependabot.mjs) skips only
+  those paths for that repository, and every other dependency stays in scope.
 
 ## Rows that do not apply to core
 

@@ -249,12 +249,13 @@ export async function checkRepository(fetchImpl, owner, name) {
 }
 
 // Row B13 needs the default branch's file paths to find required ecosystems.
+// The repository enables the exact manifest exemptions of ADR-0093.
 async function checkDependabot(fetchImpl, owner, name) {
   const text = await fetchFile(fetchImpl, owner, name, ".github/dependabot.yml");
   if (text === null) return ["B13: .github/dependabot.yml missing"];
 
   const files = await fetchTreeFiles(fetchImpl, owner, name);
-  return dependabotGaps(files, text).map((gap) => `B13: ${gap}`);
+  return dependabotGaps(files, text, `${owner}/${name}`).map((gap) => `B13: ${gap}`);
 }
 
 async function fetchTreeFiles(fetchImpl, owner, name) {

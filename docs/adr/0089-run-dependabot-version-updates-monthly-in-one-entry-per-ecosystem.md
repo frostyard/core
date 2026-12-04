@@ -151,3 +151,5 @@ monthly. No other statement of ADR-0071 or ADR-0075 changes.
   [ADR-0040](0040-publish-the-repository-settings-contract.md)
 - Amended in part by: [ADR-0092](0092-check-baseline-row-b13-in-the-organization-gate.md)
   (`entryGaps` lives in `scripts/lib/dependabot.mjs`; the organization gate checks row B13)
+- Amended in part by: [ADR-0093](0093-exempt-exact-tracked-fixture-manifests-from-row-b13.md)
+  (row B13: an exact tracked fixture manifest path may be exempt)
