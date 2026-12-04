@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-04",
+  "scope": "baseline-b13",
+  "correction": "Pin both the exact reviewed path and the reviewed Git blob ID for a B13 manifest exemption; an exact path alone lets replacement contents inherit the exemption without review. A malformed, missing, changed or duplicate-entry blob ID must count the path normally, and unchanged bytes repurposed as an actual dependency must have the exemption removed before use.",
+  "evidence": "d1204-5 review round 1, core#295 (blocking correction B1), problem-intake#43; guard in test/b13-manifest-exemptions.test.mjs and test/fleet-conventions.test.mjs",
+  "promoted_to": "test/b13-manifest-exemptions.test.mjs"
+}

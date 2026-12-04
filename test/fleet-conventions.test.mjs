@@ -282,17 +282,35 @@ for (const [name, text, expected, files] of [
 }
 
 const PROBLEM_INTAKE_FIXTURES = [
-  "test/fixtures/triage/repos/frostyard__chairlift/v0.14.0/go.mod",
-  "test/fixtures/triage/repos/frostyard__chairlift/v0.15.0/go.mod",
-  "test/fixtures/triage/repos/frostyard__chairlift/v2.0.0/go.mod",
-  "test/fixtures/triage/repos/frostyard__nsl/v0.9.2/app/src-tauri/Cargo.toml",
-  "test/fixtures/triage/repos/frostyard__nsl/v0.9.3/app/src-tauri/Cargo.toml",
+  {
+    path: "test/fixtures/triage/repos/frostyard__chairlift/v0.14.0/go.mod",
+    sha: "eb0c7f4135d834ca87c85aa1addd1e892a227910",
+  },
+  {
+    path: "test/fixtures/triage/repos/frostyard__chairlift/v0.15.0/go.mod",
+    sha: "eb0c7f4135d834ca87c85aa1addd1e892a227910",
+  },
+  {
+    path: "test/fixtures/triage/repos/frostyard__chairlift/v2.0.0/go.mod",
+    sha: "d9a267609665c0f9418d0881204cd8d1d4b00a2f",
+  },
+  {
+    path: "test/fixtures/triage/repos/frostyard__nsl/v0.9.2/app/src-tauri/Cargo.toml",
+    sha: "ec924b2de5056546dad424fb42ff3afdeea7d86b",
+  },
+  {
+    path: "test/fixtures/triage/repos/frostyard__nsl/v0.9.3/app/src-tauri/Cargo.toml",
+    sha: "ec924b2de5056546dad424fb42ff3afdeea7d86b",
+  },
 ];
 
 async function checkB13For(owner, name, files) {
   const tree = JSON.stringify({
     truncated: false,
-    tree: [DEPENDABOT_PATH, ...files].map((filePath) => ({ path: filePath, type: "blob" })),
+    tree: [
+      { path: DEPENDABOT_PATH, type: "blob", sha: "a".repeat(40) },
+      ...files.map((file) => ({ type: "blob", ...file })),
+    ],
   });
   const fetchImpl = fakeFetch(conformant(owner, name, {
     [DEPENDABOT_PATH]: DEPENDABOT_YML + DEPENDABOT_ENTRY.replace("github-actions", "npm"),
@@ -302,25 +320,44 @@ async function checkB13For(owner, name, files) {
   return result.failures;
 }
 
-test("B13 exempts the exact problem-intake fixture manifests through the gate", async () => {
+test("B13 exempts the exact reviewed problem-intake blobs through the gate", async () => {
   assert.deepEqual(
-    await checkB13For("frostyard", "problem-intake", [...PROBLEM_INTAKE_FIXTURES, "package.json"]),
+    await checkB13For("frostyard", "problem-intake", [...PROBLEM_INTAKE_FIXTURES, { path: "package.json" }]),
     [],
   );
 });
 
-test("B13 gives another repository with the same fixture paths no exemption", async () => {
+test("B13 gives another repository with the same paths and blobs no exemption", async () => {
   assert.deepEqual(
-    await checkB13For("frostyard", "another-repo", [...PROBLEM_INTAKE_FIXTURES, "package.json"]),
+    await checkB13For("frostyard", "another-repo", [...PROBLEM_INTAKE_FIXTURES, { path: "package.json" }]),
     ["B13: no entry for cargo", "B13: no entry for gomod"],
   );
 });
 
 test("B13 reports a real manifest beside an exempt fixture path", async () => {
   assert.deepEqual(
-    await checkB13For("frostyard", "problem-intake", [...PROBLEM_INTAKE_FIXTURES, "package.json", "test/fixtures/triage/repos/go.mod"]),
+    await checkB13For("frostyard", "problem-intake", [
+      ...PROBLEM_INTAKE_FIXTURES,
+      { path: "package.json" },
+      { path: "test/fixtures/triage/repos/go.mod" },
+    ]),
     ["B13: no entry for gomod"],
   );
+});
+
+test("B13 rejects an exempt path with changed or missing contents", async () => {
+  const goMod = PROBLEM_INTAKE_FIXTURES[0];
+  for (const file of [
+    { path: goMod.path, sha: "0".repeat(40) },
+    { path: goMod.path, sha: "not-a-sha" },
+    { path: goMod.path },
+  ]) {
+    assert.deepEqual(
+      await checkB13For("frostyard", "problem-intake", [file, { path: "package.json" }]),
+      ["B13: no entry for gomod"],
+      JSON.stringify(file),
+    );
+  }
 });
 
 test("B13 reports a missing Dependabot file without fetching the tree", async () => {

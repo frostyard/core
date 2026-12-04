@@ -29,6 +29,7 @@ export const MANIFESTS = new Map([
   ["Containerfile", "docker"],
 ]);
 const REPOSITORY = /^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+const BLOB_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 
 // An exempt path (ADR-0093) is exact: a normalized repository-relative POSIX
 // path whose basename is a manifest. A loose form (a glob, a wildcard, a
@@ -43,29 +44,43 @@ function isExactManifestPath(file) {
   return path.posix.normalize(file) === file;
 }
 
-// The exact paths that 1 repository's registry entry exempts. A call without a
-// repository, an entry for no repository, a value that is not a list, and a
-// malformed or duplicate path all exempt nothing (fail closed).
-export function exemptManifestPaths(repository, registry = B13_MANIFEST_EXEMPTIONS) {
-  if (typeof repository !== "string" || !REPOSITORY.test(repository)) return new Set();
-  if (registry === null || typeof registry !== "object" || !Object.hasOwn(registry, repository)) return new Set();
+// The exact path-to-blob-SHA pairs that 1 repository's registry exempts. A
+// call without a repository, an entry for no repository, a value that is not
+// a list, a malformed path or SHA, and a duplicate path (also with differing
+// SHAs) all exempt nothing (fail closed).
+export function exemptManifestBlobs(repository, registry = B13_MANIFEST_EXEMPTIONS) {
+  if (typeof repository !== "string" || !REPOSITORY.test(repository)) return new Map();
+  if (registry === null || typeof registry !== "object" || !Object.hasOwn(registry, repository)) return new Map();
   const entries = registry[repository];
-  if (!Array.isArray(entries)) return new Set();
+  if (!Array.isArray(entries)) return new Map();
   const counts = new Map();
   for (const entry of entries) {
-    if (!isExactManifestPath(entry)) continue;
-    counts.set(entry, (counts.get(entry) ?? 0) + 1);
+    if (entry === null || typeof entry !== "object") continue;
+    if (!isExactManifestPath(entry.path)) continue;
+    const state = counts.get(entry.path) ?? { count: 0, sha: null };
+    state.count += 1;
+    if (state.count > 1) state.sha = null;
+    else if (typeof entry.sha === "string" && BLOB_SHA.test(entry.sha)) state.sha = entry.sha;
+    counts.set(entry.path, state);
   }
-  return new Set([...counts].filter(([, count]) => count === 1).map(([entry]) => entry));
+  const exempt = new Map();
+  for (const [entryPath, state] of counts) {
+    if (state.count === 1 && state.sha !== null) exempt.set(entryPath, state.sha);
+  }
+  return exempt;
 }
 
 export function missingEcosystems(files, dependabotText, repository) {
   const required = new Set(["github-actions"]);
-  const exempt = exemptManifestPaths(repository);
+  const exempt = exemptManifestBlobs(repository);
   for (const file of files) {
-    if (file.startsWith(".agents/skills/") || file.includes("node_modules/")) continue;
-    if (exempt.has(file)) continue;
-    const ecosystem = MANIFESTS.get(path.basename(file));
+    const filePath = typeof file === "string" ? file : file?.path;
+    if (typeof filePath !== "string") continue;
+    if (filePath.startsWith(".agents/skills/") || filePath.includes("node_modules/")) continue;
+    // Both the exact path and the reviewed blob SHA must match. A path-only
+    // caller has no blob data and keeps counting every manifest.
+    if (typeof file !== "string" && exempt.has(filePath) && exempt.get(filePath) === file.sha) continue;
+    const ecosystem = MANIFESTS.get(path.basename(filePath));
     if (ecosystem) required.add(ecosystem);
   }
   // A line's comment is not part of its value, as ungroupedEntries reads it.
@@ -222,8 +237,8 @@ export function entryGaps(dependabotText) {
 }
 
 // Row B13 (ADR-0075, ADR-0089): report each Dependabot gap once. The optional
-// repository ("OWNER/REPO") enables the exact manifest exemptions of
-// ADR-0093; without it every manifest counts, as before.
+// repository ("OWNER/REPO") enables the exact path and reviewed blob SHA
+// exemptions of ADR-0093; without it every manifest counts, as before.
 export function dependabotGaps(files, dependabotText, repository) {
   return [...new Set([
     ...missingEcosystems(files, dependabotText, repository).map((e) => `no entry for ${e}`),

@@ -130,10 +130,13 @@ names what the decision binds in core and where it lives here.
 - [ADR-0093 — Exempt exact tracked fixture manifests from row B13](adr/0093-exempt-exact-tracked-fixture-manifests-from-row-b13.md)
   — the core-owned registry
   [scripts/lib/b13-manifest-exemptions.mjs](../scripts/lib/b13-manifest-exemptions.mjs)
-  maps an exact `OWNER/REPO` to exact manifest paths reviewed as synthetic
-  input data; `missingEcosystems` in
-  [scripts/lib/dependabot.mjs](../scripts/lib/dependabot.mjs) skips only
-  those paths for that repository, and every other dependency stays in scope.
+  maps an exact `OWNER/REPO` to exact manifest paths paired with their
+  reviewed Git blob IDs; `missingEcosystems` in
+  [scripts/lib/dependabot.mjs](../scripts/lib/dependabot.mjs) skips a file
+  only when both the path and blob ID match for that repository, a path-only
+  caller counts every manifest, and every other dependency stays in scope.
+  Unchanged bytes repurposed as an actual dependency must have the exemption
+  removed before use.
 
 ## Rows that do not apply to core
 

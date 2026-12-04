@@ -248,8 +248,9 @@ export async function checkRepository(fetchImpl, owner, name) {
   return { label, failures, workflows: Object.keys(workflows).length };
 }
 
-// Row B13 needs the default branch's file paths to find required ecosystems.
-// The repository enables the exact manifest exemptions of ADR-0093.
+// Row B13 needs the default branch's blob paths and blob SHAs to find required
+// ecosystems. The repository enables the exact manifest exemptions of
+// ADR-0093.
 async function checkDependabot(fetchImpl, owner, name) {
   const text = await fetchFile(fetchImpl, owner, name, ".github/dependabot.yml");
   if (text === null) return ["B13: .github/dependabot.yml missing"];
@@ -283,11 +284,13 @@ async function fetchTreeFiles(fetchImpl, owner, name) {
   if (listing.truncated === true) {
     throw new FleetConventionsError(`${label}: git tree listing is truncated`);
   }
-  const files = listing.tree.filter((entry) => entry.type === "blob").map((entry) => entry.path);
+  const files = listing.tree
+    .filter((entry) => entry.type === "blob")
+    .map((entry) => ({ path: entry.path, sha: entry.sha }));
   // The contents API just returned .github/dependabot.yml from this repository,
   // so a listing without that blob is not its tree: fail closed rather than
   // read an incomplete listing as a passing one.
-  if (!files.includes(".github/dependabot.yml")) {
+  if (!files.some((entry) => entry.path === ".github/dependabot.yml")) {
     throw new FleetConventionsError(`${label}: git tree listing is not readable`);
   }
   return files;
