@@ -1,6 +1,6 @@
 # 0093 — Exempt exact tracked fixture manifests from row B13
 
-- **Status:** Accepted — approved by the maintainer, 2026-12-04
+- **Status:** Accepted
 - **Date:** 2026-12-04
 - **Amends in part:** [ADR-0071](0071-hold-every-code-repository-to-one-baseline.md)
   (item 13, Dependabot)
