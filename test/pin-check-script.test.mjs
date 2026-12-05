@@ -211,12 +211,47 @@ test("a malformed calendar comment and an arbitrary four-part version are skippe
   assert.equal(lines.at(-1), `checked 0 pins, skipped ${comments.length}`);
 });
 
-test("under an en_US UTF-8 locale a non-ASCII date is skipped, checking continues and the later pin still fails", () => {
+// Probe the locale the case below pins, before running the fixture: spawn the
+// same Bash with LC_ALL and LANG set to en_US.UTF-8 and ask whether the
+// checker's calendar regex reads the same non-ASCII dates as `[0-9]` there.
+// Returns {kind: "can-exercise" | "no-locale" | "cannot-exercise" | "error", why}.
+function probeCalendarLocale(dates) {
+  const script = [
+    'charmap=$(locale charmap 2>/dev/null) || { echo "probe-error: locale charmap exited $?"; exit 0; }',
+    '[[ $charmap == UTF-8 ]] || { echo no-locale; exit 0; }',
+    'for d in "$@"; do [[ $d =~ ^v?([0-9]{4})\\.([0-9]{2})\\.([0-9]{2})\\.[0-9]+$ ]] || { echo cannot-exercise; exit 0; }; done',
+    "echo can-exercise",
+  ].join("\n");
+  const probe = spawnSync("bash", ["-c", script, "locale-probe", ...dates], {
+    encoding: "utf8",
+    env: { ...process.env, LC_ALL: "en_US.UTF-8", LANG: "en_US.UTF-8" },
+  });
+  const out = probe.stdout.trim();
+  if (probe.status !== 0) {
+    return { kind: "error", why: `bash exited ${probe.status}: ${probe.stderr.trim() || out}` };
+  }
+  if (["can-exercise", "no-locale", "cannot-exercise"].includes(out)) {
+    return { kind: out };
+  }
+  return { kind: "error", why: `unexpected probe output: ${JSON.stringify(out)}` };
+}
+
+test("under an en_US UTF-8 locale a non-ASCII date is skipped, checking continues and the later pin still fails", (t) => {
   // A caller's UTF-8 locale makes a Bash `[0-9]` range match non-ASCII
   // numerals, and converting such a date aborted the loop and exited 0. The
   // script pins LC_ALL=C itself, so these dates are skipped and the walk goes on.
   const hb = "b4c226ae32acab42c7c2c0745ad224a1e9958022";
   const nonAscii = ["٢٠٢٦.١١.٣٠.١", "２０２６.１１.３０.１"];
+  const probe = probeCalendarLocale(nonAscii);
+  if (probe.kind === "no-locale") {
+    return t.skip("host has no en_US.UTF-8 locale, so the [0-9] regression cannot be exercised here");
+  }
+  if (probe.kind === "cannot-exercise") {
+    return t.skip("en_US.UTF-8 is active but this Bash reads no non-ASCII date as a calendar comment, so the regression cannot be exercised here");
+  }
+  if (probe.kind === "error") {
+    assert.fail(`locale probe failed: ${probe.why}`);
+  }
   const out = run({
     env: { LC_ALL: "en_US.UTF-8", LANG: "en_US.UTF-8" },
     workflows: {
