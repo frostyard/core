@@ -213,22 +213,26 @@ test("a malformed calendar comment and an arbitrary four-part version are skippe
 
 // Probe the locale the case below pins, before running the fixture: spawn the
 // same Bash with LC_ALL and LANG set to en_US.UTF-8 and ask whether the
-// checker's calendar regex reads the same non-ASCII dates as `[0-9]` there.
+// checker's calendar regex reads any of the same non-ASCII dates as `[0-9]`
+// there: one matching date is enough to reproduce the abort.
 // Returns {kind: "can-exercise" | "no-locale" | "cannot-exercise" | "error", why}.
 function probeCalendarLocale(dates) {
   const script = [
     'charmap=$(locale charmap 2>/dev/null) || { echo "probe-error: locale charmap exited $?"; exit 0; }',
     '[[ $charmap == UTF-8 ]] || { echo no-locale; exit 0; }',
-    'for d in "$@"; do [[ $d =~ ^v?([0-9]{4})\\.([0-9]{2})\\.([0-9]{2})\\.[0-9]+$ ]] || { echo cannot-exercise; exit 0; }; done',
-    "echo can-exercise",
+    'for d in "$@"; do [[ $d =~ ^v?([0-9]{4})\\.([0-9]{2})\\.([0-9]{2})\\.[0-9]+$ ]] && { echo can-exercise; exit 0; }; done',
+    "echo cannot-exercise",
   ].join("\n");
   const probe = spawnSync("bash", ["-c", script, "locale-probe", ...dates], {
     encoding: "utf8",
     env: { ...process.env, LC_ALL: "en_US.UTF-8", LANG: "en_US.UTF-8" },
   });
-  const out = probe.stdout.trim();
+  if (probe.error) {
+    return { kind: "error", why: `bash could not start: ${probe.error.message}` };
+  }
+  const out = (probe.stdout ?? "").trim();
   if (probe.status !== 0) {
-    return { kind: "error", why: `bash exited ${probe.status}: ${probe.stderr.trim() || out}` };
+    return { kind: "error", why: `bash exited ${probe.status}: ${(probe.stderr ?? "").trim() || out}` };
   }
   if (["can-exercise", "no-locale", "cannot-exercise"].includes(out)) {
     return { kind: out };
