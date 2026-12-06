@@ -183,11 +183,16 @@ Documentation line targets:
 
 | Kind | Link |
 | --- | --- |
-| A user-facing tool (baseline B9) | its user documentation home: its own site at its URL (`https://frostyard.github.io/<repo>/` for a site in ADR-0070's layout), or its full guide on frostyard.org ([ADR-0084](../adr/0084-accept-a-tools-own-site-or-a-frostyard-org-guide-as-its-docs-home.md)) |
+| A user-facing tool ([baseline B9](repository-baseline.md#b9-sweep-check)) | Its own documentation site at its public URL (`https://frostyard.github.io/<repo>/` for ADR-0070's layout), or its full guide at the canonical frostyard.org URL. |
 | `library` | `https://pkg.go.dev/github.com/frostyard/<repo>` |
 | `website` | the live site |
 | `image` | the image's user documentation (frostyard.org/docs for snosi), or `docs/README.md` |
 | Other | `docs/README.md` |
+
+For a product-owned full guide, keep the working documentation link until
+public evidence verifies the canonical guide against its qualifying released
+revision ([ADR-0094](../adr/0094-recognize-released-product-owned-guides.md)). When a product landing page links to a
+qualifying own-site manual, the README links the manual.
 
 ### What stays out of a README
 
@@ -196,7 +201,7 @@ most of them.
 
 | Content | Where it goes |
 | --- | --- |
-| User guides, the full install matrix, the CLI and configuration reference, troubleshooting | The tool's documentation home: its site or its frostyard.org guide (ADR-0070, ADR-0084), or `docs/` when there is none |
+| User guides, the full install matrix, the CLI and configuration reference, troubleshooting | The tool's [documentation home](repository-baseline.md#b9-sweep-check), or `docs/` when there is none |
 | Build internals, pipeline stages, how the parts fit | `docs/design/` (ADR-0025) |
 | Long check lists, test matrices, release and verification steps | `docs/` (a runbook, a design or a spec), or the skill that runs them |
 | Operations runbooks: deploy, update, roll back, recover | `docs/`, linked from `Deploy` |

@@ -162,3 +162,4 @@ row B9; and every other baseline item.
   [ADR-0080](0080-document-the-snosi-images-on-frostyard-org.md)
 - Related: [ADR-0072](0072-write-every-readme-to-one-standard.md),
   [design: quality loop](../design/quality-loop.md)
+- Amended in part by: [ADR-0094](0094-recognize-released-product-owned-guides.md)

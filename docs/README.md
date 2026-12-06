@@ -112,6 +112,7 @@ which baseline rows do not apply here.
 - [0091 — Run no Claude Code action in frostyard workflows](adr/0091-run-no-claude-code-action-in-frostyard-workflows.md)
 - [0092 — Check baseline row B13 in the organization gate](adr/0092-check-baseline-row-b13-in-the-organization-gate.md)
 - [0093 — Exempt exact tracked fixture manifests from row B13](adr/0093-exempt-exact-tracked-fixture-manifests-from-row-b13.md)
+- [0094 — Recognize released product-owned guides](adr/0094-recognize-released-product-owned-guides.md)
 
 ### Design
 
