@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-06",
+  "scope": "Baseline rule amendments",
+  "correction": "When adding a baseline alternative, keep each retained requirement explicit in the rule row.",
+  "evidence": "Cross-review of https://github.com/frostyard/core/commit/2479db7a5abadfed5bfef5eccb6022dc14360836 found that the B9 row omitted the central guide source path and minimum content.",
+  "promoted_to": "AGENTS.md"
+}

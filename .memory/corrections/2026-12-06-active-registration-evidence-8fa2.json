@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-06",
+  "scope": "B9 conformance",
+  "correction": "Use authoritative, versioned evidence of active site registration for the served website revision. A proposed rollout matrix establishes intent only.",
+  "evidence": "Cross-review of https://github.com/frostyard/core/commit/2479db7a5abadfed5bfef5eccb6022dc14360836 found that the sweep used the rollout matrix to verify enrollment.",
+  "promoted_to": "AGENTS.md"
+}

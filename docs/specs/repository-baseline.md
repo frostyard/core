@@ -29,7 +29,7 @@ check. Run each check in a clone of the repository at the commit you read
 | B6 | Risk paths | `.github/risk-paths.json` (the risk-paths spec format) and a workflow that calls core's `pr-triage.yml` (or, until the repository moves, the older `risk-paths.yml`) exist. In a repository that releases or deploys, the list covers its release and deploy workflows, signing, install scripts and privileged helpers. | [ADR-0068](../adr/0068-label-pull-requests-that-touch-high-risk-paths.md), [risk-paths spec](risk-paths.md) | The file and a workflow that calls core's `pr-triage.yml` (or, until the repository moves, the older `risk-paths.yml`) are in the tree. When the repository has a release workflow, a deploy workflow or tags, each release or deploy workflow path matches a listed glob. |
 | B7 | PR template | `.github/pull_request_template.md` exists and has a risk tier section. | [ADR-0019](../adr/0019-governance-as-code-and-risk-tiers.md) | The file is in the tree and has a heading that contains `Risk tier`. |
 | B8 | svu versions | A released Go repository has `.svu.yml` (never `.svu.yaml`) and a `bump` target that tags with `svu next`. | [ADR-0012](../adr/0012-svu-versioning-and-rolling-dev-prerelease.md), [ADR-0053](../adr/0053-name-the-svu-config-svu-yml.md) | The repository has `go.mod` and a release workflow: then `.svu.yml` is in the tree, `.svu.yaml` is not, and the `Makefile` calls `svu`. |
-| B9 | Tool documentation home | A user-facing tool has 1 user documentation home: its own documentation site, built from the repository's tree with any generator, or a full guide on frostyard.org (a page of its own under `src/content/docs/docs/` in frostyard/frostyard-org that covers at least installation and updates). `README.md` links that home. A new site uses ADR-0070's layout: `site/properdocs.yml`, `site/content/`, `site/requirements.in`, a hashed `site/requirements.txt`, `make site` and `make site-serve`, and `.github/workflows/site.yml` that builds in strict mode on pull requests and deploys to GitHub Pages from `main`. An existing site in another layout is not moved only for its layout. | [ADR-0070](../adr/0070-build-tool-docs-sites-with-materialx-on-github-pages.md), [ADR-0084](../adr/0084-accept-a-tools-own-site-or-a-frostyard-org-guide-as-its-docs-home.md) | Find the home that `git show <commit>:README.md` links. Own site: the tree holds the site's source and its configuration (for example `site/properdocs.yml`, `mkdocs.yml` or an Astro configuration), and `curl -sI <the URL that README.md links>` answers 200. The check does not require a build workflow, a host or a URL pattern for an existing site. frostyard.org guide: `gh api repos/frostyard/frostyard-org/contents/src/content/docs/docs/<section>/<page>.md` returns the page, the page has a heading for installation and a heading for updates, and `curl -sI https://frostyard.org/docs/<section>/<page>/` answers 200. A site in ADR-0070's layout (the tree has `site/properdocs.yml`) also has `--hash=` lines in `site/requirements.txt`, a `site` recipe that runs `properdocs build --strict` and `.github/workflows/site.yml`; a new site added after ADR-0084 is in that layout. The finding is: no home, a frostyard.org page that is only a short description, or a home that `README.md` does not link. |
+| B9 | Tool documentation home | A user-facing tool has 1 user documentation home: its own documentation site built from its tree, a centrally authored full guide on frostyard.org (a dedicated page under `src/content/docs/docs/` in frostyard/frostyard-org covering at least installation and updates), or a published full guide on frostyard.org verified against the enrolled product's immutable released revision. A product-owned full guide covers installation, updates and success indicators. `README.md` links the qualifying home. A landing page can point to a qualifying own-site manual, which remains the home. A new standalone site uses ADR-0070's layout. | [ADR-0070](../adr/0070-build-tool-docs-sites-with-materialx-on-github-pages.md), [ADR-0084](../adr/0084-accept-a-tools-own-site-or-a-frostyard-org-guide-as-its-docs-home.md), [ADR-0094](../adr/0094-recognize-released-product-owned-guides.md) | Follow the [B9 sweep check](#b9-sweep-check) for the documentation home linked from `git show <commit>:README.md`. |
 | B10 | License | A public repository has `LICENSE`: MIT, or GPL-3.0 where the repository inherits it or already uses it. | ADR-0071 | `gh api repos/frostyard/<repo> --jq .license.spdx_id` is `MIT` or `GPL-3.0`, and `LICENSE` is in the tree. Not a finding: an existing GPL-3.0 license, a file-level SPDX header that differs from the root `LICENSE`, or an upstream notice on a vendored file. |
 | B11 | Go toolchain | `go.mod` has `go 1.<minor>.<patch>` with the minor named in the `frostyard-go-repo` skill's "Fleet toolchain" section; `mise.toml` pins the golangci-lint version named there; no other file pins a different golangci-lint version. | ADR-0071, [ADR-0043](../adr/0043-pin-repository-tools-in-mise-and-name-the-verify-gate.md), [frostyard-go-repo](../../.agents/skills/frostyard-go-repo/SKILL.md#fleet-toolchain) | Compare `git show <commit>:go.mod`, `git show <commit>:mise.toml` and `git grep -n 'golangci-lint' <commit> -- Makefile .github/workflows` with the skill at core's `origin/main`. |
 | B12 | CI entry | `.github/workflows/ci.yml` runs `make ci` on pull requests: in 1 job, or as separate jobs that together run each prerequisite of the `ci` target as `make <target>` and each command of its recipe. | ADR-0071, [ADR-0073](../adr/0073-let-ci-run-the-make-ci-targets-as-separate-jobs.md), [ADR-0083](../adr/0083-run-the-ci-gate-locally-as-make-ci.md) | The file is in the tree and runs on `pull_request`. Only the commands of `run:` steps count, not comments or step names. A `run:` command is `make ci`; or, for each prerequisite of `ci:` in `git show <commit>:Makefile`, a `run:` command is `make <target>` (extra variables allowed; `make a b` runs both targets), and each command of the `ci` recipe (blank lines and comments do not end it) is exactly a `run:` command. A part of `make ci` that no job runs is the finding. A `test.yml` that runs `make ci` is a low-severity finding: rename it only with another change, and keep its job names. |
@@ -41,6 +41,75 @@ check. Run each check in a clone of the repository at the commit you read
 | B18 | Required status checks | The default branch has at least 1 required status check. The names cover the repository's acceptance gate and meet rules N1 to N5 of ADR-0076; the row checks presence only. | [ADR-0076](../adr/0076-require-status-checks-on-every-default-branch.md) | `gh api repos/frostyard/<repo>/rules/branches/<default branch> --jq '[.[]\|select(.type=="required_status_checks")\|.parameters.required_status_checks[]]\|length'` prints a number greater than 0. It counts check entries from every ruleset that applies, not rules. `node scripts/required-checks-survey.mjs frostyard/<repo>` in a core checkout shows the names. |
 | B19 | Local CI gate | `make ci` runs every check that `ci.yml` runs on pull requests, lint and format included; only a check that needs network access or a credential when it runs (a vulnerability database, a GitHub API read, a package install inside the test) stays outside it, in a job of its own. No workflow that runs on pull requests runs a lint or format check that `make ci` does not run. `AGENTS.md` names `make ci` as the command to run before a push. | [ADR-0083](../adr/0083-run-the-ci-gate-locally-as-make-ci.md) | From a core checkout at `origin/main`, run `npm ci` first. Then `node scripts/check-fleet-conventions.mjs frostyard/<repo>` prints no `B19:` part (each `B19:` part is 1 part of the finding; its `B12:` parts belong to row B12). It reads the default branch, not `<commit>`. Then compare each other `run:` command of `ci.yml` with what `make ci` runs: a check outside `make ci` that needs neither network access nor a credential is the judgment part of the finding. |
 | B20 | No Claude Code action | No file under `.github/workflows/` or `.github/actions/` uses `anthropics/claude-code-action` or `anthropics/claude-code-base-action`: not as a step, a job's reusable workflow or a composite action's step, at any ref. A fork or mirror under the same repository name counts. The AI review of a pull request is pocketd's cross-review. | [ADR-0091](../adr/0091-run-no-claude-code-action-in-frostyard-workflows.md) | From a core checkout at `origin/main`, run `npm ci` first. Then `node scripts/check-fleet-conventions.mjs frostyard/<repo>` prints no `claude-code-action:` part; each part names the file and its `uses:` value. It reads the default branch, not `<commit>`. At a commit: `git grep -niE 'claude-code(-base)?-action' <commit> -- .github/workflows .github/actions` and read each hit. A `uses:` value that names either repository (any case, quoted or not, under any owner) is the finding; a comment, a step name, a `run:` text or a Markdown file is not. A YAML file that does not parse and names the action is a finding (core's `claudeActionGaps` in `scripts/lib/fleet-conventions.mjs` reads it this way and fails closed). |
+
+## B9 sweep check
+
+Read the documentation line with `git show <commit>:README.md`. Record the
+repository, the swept commit and the link it names. Fetch the README target
+and follow HTTP redirects. Record the final canonical URL and response.
+The public home must return a final HTTP 200. Read the page at that URL
+and verify the applicable home.
+
+- **Own site.** Inspect the swept tree for its documentation source and
+  generator configuration (for example `site/properdocs.yml`, `mkdocs.yml`
+  or an Astro configuration). The public manual must be reachable. If a
+  frostyard.org landing page links that manual, follow its manual link to
+  confirm it reaches the same home. The README points to the manual.
+  For an existing site in another layout, the generator, workflow, host and
+  URL pattern can vary. A new site added after ADR-0084 uses ADR-0070's
+  layout with `site/properdocs.yml`, `site/content/`, `site/requirements.in`,
+  hashed `site/requirements.txt`, `make site`, `make site-serve` and
+  `.github/workflows/site.yml` with strict PR builds and deployment to GitHub
+  Pages from `main`. For a site in that layout, check the `--hash=` entries,
+  the `properdocs build --strict` recipe and the workflow.
+- **Centrally authored guide.** Find its page in
+  `src/content/docs/docs/` in frostyard/frostyard-org. For example,
+  `gh api 'repos/frostyard/frostyard-org/contents/src/content/docs/docs/<section>/<page>.md?ref=<site-commit>'`
+  retrieves the source at an exact commit. Record that source and verify
+  installation and update sections in the source and on the public guide
+  reached from the README (for example, `https://frostyard.org/docs/<section>/<page>/`).
+- **Released product-owned guide.**
+  1. Verify active registration in the website allowlist at the website
+     revision serving the guide, or cite an authoritative versioned public
+     record showing the same registration for that served revision. Match the
+     repository, registered content path, public URL prefix, full-guide
+     page role and applicable supported release line. See the site's
+     [Source and review](https://github.com/frostyard/frostyard-org/blob/main/docs/design/product-owned-pages.md#source-and-review)
+     design. The rollout matrix records intent. Missing or mismatched
+     registration evidence fails the product-owned case.
+  2. Verify that the shipped revision qualifies under the applicable
+     release selector and the
+     [publication and install evidence contract](https://github.com/frostyard/frostyard-org/blob/main/docs/specs/product-pages.md#evidence-for-release-and-install-claims).
+     Record the source repository, release, full source commit SHA, and links
+     to the release and the registered page source at that commit. A draft,
+     prerelease, preview or unreleased source does not qualify.
+  3. Cite public, versioned evidence tying the canonical route actually
+     served to that repository, release and SHA. A release observation can
+     identify the published route and revision. A reachable URL or release
+     tag alone is insufficient. Missing or mismatched publication evidence
+     fails the product-owned case. Verify installation, updates and visible
+     success indicators in both the released source and the served guide.
+
+File a B9 finding when the README fails to link a qualifying home. Record the
+missing or mismatched evidence, or the missing guide content, alongside the
+observed URL and swept commit. During rollout, check a still-working legacy
+home by its own rule. A landing page alone fails the full-guide case.
+
+### B9 worked verification cases
+
+These are offline examples. URLs and release labels stand in for the public
+records the sweep would cite.
+
+| Evidence in the example | Sweep result |
+| --- | --- |
+| README links `https://frostyard.org/example/`, which returns 200. The active allowlist at the served website revision records the repository, `website/`, `/example/`, full-guide role and supported stable v2 line. The selected stable v2 release resolves to the registered guide's exact commit. A versioned publication record ties that repository, release and commit to the URL. The source and page give install and update steps and an expected version check. | Pass as a released product-owned full guide. |
+| README links to a page that returns 200. The product has a stable release and appears in the proposed rollout matrix, but the served revision has no active registration for it. Neither legacy home qualifies. | Fail B9. |
+| README links the public manual. Its source and `mkdocs.yml` are in the tool tree. The frostyard.org landing page links to that same reachable manual. | Pass as an own site. |
+| README links a 200 landing page with an HTML link to a qualifying own-site manual. Following that link reaches the manual, but the README documentation link itself ends at the landing page. The landing page has no full guide. | Fail B9. Point the README to the manual. |
+| README links the frostyard.org landing page. It answers 200 and describes the tool but has no qualifying manual or install and update instructions. | Fail B9. |
+| README links a reachable product route, and the full guide exists on the default branch and in a preview. The candidate is a draft, and no public record ties the served route to a qualifying released commit. There is no qualifying fallback. | Fail B9. |
+| README links a reachable standalone manual with `site/properdocs.yml` and the source, lock, targets and workflow of ADR-0070. | Pass as an own site. |
+| README still links the reachable central guide during rollout. Its website repository source and rendered page include installation and update sections. | Pass as a centrally authored full guide. |
 
 ## Rules
 
@@ -116,5 +185,6 @@ check. Run each check in a clone of the repository at the commit you read
   [ADR-0091](../adr/0091-run-no-claude-code-action-in-frostyard-workflows.md) (row B20),
   [ADR-0092](../adr/0092-check-baseline-row-b13-in-the-organization-gate.md) (row B13 in the organization gate)
   [ADR-0093](../adr/0093-exempt-exact-tracked-fixture-manifests-from-row-b13.md) (row B13, exact fixture path and blob ID)
+- Rationale for the released guide case: [ADR-0094](../adr/0094-recognize-released-product-owned-guides.md)
 - Row B17's contract: [spec: README](readme.md)
 - Context: [design: quality loop](../design/quality-loop.md)

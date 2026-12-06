@@ -111,7 +111,8 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
   ([ADR-0071](../adr/0071-hold-every-code-repository-to-one-baseline.md)),
   including the tool documentation home
   ([ADR-0070](../adr/0070-build-tool-docs-sites-with-materialx-on-github-pages.md),
-  [ADR-0084](../adr/0084-accept-a-tools-own-site-or-a-frostyard-org-guide-as-its-docs-home.md)),
+  [ADR-0084](../adr/0084-accept-a-tools-own-site-or-a-frostyard-org-guide-as-its-docs-home.md),
+  [ADR-0094](../adr/0094-recognize-released-product-owned-guides.md)),
   the fleet Go and golangci-lint versions, and the README
   ([ADR-0072](../adr/0072-write-every-readme-to-one-standard.md),
   [README spec](../specs/readme.md)), and the required status checks on
@@ -121,8 +122,11 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
   [PR triage rollout runbook](pr-triage-rollout.md)).
   The weekly conformance sweep
   reads it at core's `origin/main` and files one `sweep` issue for each
-  failed row; owners fix the gaps in normal work. The organization gate
-  stays the presence check and the local CI gate check above.
+  failed row. Owners fix the gaps in normal work. For a released product-owned
+  guide, use the [B9 sweep check](../specs/repository-baseline.md#b9-sweep-check)
+  to record the README link, release, source revision and public evidence for
+  the canonical URL. B9 runs in the weekly sweep. The organization gate
+  continues to run the checks listed above.
 - **Learn** — corrections land in
   [.memory/corrections/](../../.memory/README.md), 1 file for each record
   (five-field schema, ADR-0018, [ADR-0081](../adr/0081-store-each-correction-in-a-file-of-its-own.md)),

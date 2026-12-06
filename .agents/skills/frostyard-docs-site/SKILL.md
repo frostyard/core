@@ -19,7 +19,13 @@ layout and its reasons are in frostyard/core:
 - **A tool needs 1 user documentation home**: a CLI, a daemon, a suite app.
   The home is its own site or a full guide on frostyard.org
   ([ADR-0084](https://github.com/frostyard/core/blob/main/docs/adr/0084-accept-a-tools-own-site-or-a-frostyard-org-guide-as-its-docs-home.md)).
-  Apply this skill only to a tool that has no home and gets a new site.
+  Apply this skill only to a tool that has no home and gets a new standalone
+  site. An enrolled product can publish its full guide from its released
+  source ([ADR-0094](https://github.com/frostyard/core/blob/main/docs/adr/0094-recognize-released-product-owned-guides.md)).
+  For those pages, follow the [site's product page contract](https://github.com/frostyard/frostyard-org/blob/main/docs/specs/product-pages.md).
+  Keep a working README documentation link until the published home qualifies.
+  When a landing page links a qualifying own-site manual, keep the README
+  pointed at the manual.
 - **An existing site stays as it is**: a site that another generator
   builds, or that is in another path, is not moved only for its layout.
 - **Libraries need no site**: clix, std and snowkit use pkg.go.dev only.
