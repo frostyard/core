@@ -144,6 +144,10 @@ Start from .agents/skills/TEMPLATE/SKILL.md. -->
   A row that restates an existing ADR keeps that ADR's full scope and every
   file it requires (B4 names `mise.toml` and `mise.lock` because ADR-0043
   does); narrowing a row needs an ADR that amends the cited one.
+  When adding a baseline alternative, keep each retained requirement
+  explicit in the rule row. For B9, verify active site registration at the
+  served revision from authoritative, versioned evidence. A proposed rollout
+  matrix establishes intent only.
   `test/no-leftover-agent-trees.test.mjs` holds core itself to row B16, and
   `test/readme-check.test.mjs` holds core's `README.md` to row B17.
 - A change rolled out to many repositories runs `make ci` in each clone
