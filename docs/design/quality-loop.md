@@ -91,13 +91,15 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
   the core checkout. The B13 check reads the Dependabot file and then the
   repository's git tree: up to 2 GitHub API requests for a repository that
   has the file, and a missing file ends the check before the tree request.
-  It does not weigh a repository's own ADR: the gate reads the same
-  shape for every repository and adjudicates no repository ADR. When
-  B13 conflicts with a repository's own accepted ADR, for example an
-  ADR that requires a second Dependabot entry, the weekly conformance
-  sweep files a "conflict" finding that quotes both the governing
-  organization ADR (ADR-0089) and the repository's ADR and does not
-  choose between them
+  Under ADR-0092 the gate is mechanical: it reads the same shape for
+  every enabled repository and fails a row B13 gap even when the
+  repository's accepted ADR conflicts with the row. When B13
+  conflicts with a repository's own accepted ADR, for example a
+  repository ADR that requires a second Dependabot entry for 1
+  ecosystem where ADR-0089 allows exactly 1, the weekly conformance
+  sweep files a "conflict" finding that quotes the applicable B13
+  rule, the organization ADR that governs it, and the repository's
+  accepted ADR; it does not adjudicate the conflict
   ([repository baseline](../specs/repository-baseline.md#rules)).
   - **Rollouts.** A change rolled out to many repositories runs
     `make ci` in each clone before it pushes there. A pass in 1
