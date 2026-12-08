@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { mkdtemp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { parse } from "yaml";
 
@@ -17,6 +19,9 @@ import {
   summaryLine,
   triageCallerGrantGaps,
 } from "../scripts/lib/fleet-conventions.mjs";
+
+const execFileAsync = promisify(execFile);
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 async function makeRepositoriesRoot(declarations) {
   const root = await mkdtemp(path.join(os.tmpdir(), "core-fleet-"));
@@ -304,7 +309,7 @@ const PROBLEM_INTAKE_FIXTURES = [
   },
 ];
 
-async function checkB13For(owner, name, files) {
+async function checkB13Record(owner, name, files) {
   const tree = JSON.stringify({
     truncated: false,
     tree: [
@@ -317,7 +322,11 @@ async function checkB13For(owner, name, files) {
     ":tree": { status: 200, body: tree },
   }));
   const [result] = await checkFleetConventions(fetchImpl, "", [{ owner, name }]);
-  return result.failures;
+  return { label: result.label, failures: result.failures, calls: fetchImpl.calls };
+}
+
+async function checkB13For(owner, name, files) {
+  return (await checkB13Record(owner, name, files)).failures;
 }
 
 test("B13 exempts the exact reviewed problem-intake blobs through the gate", async () => {
@@ -332,6 +341,114 @@ test("B13 gives another repository with the same paths and blobs no exemption", 
     await checkB13For("frostyard", "another-repo", [...PROBLEM_INTAKE_FIXTURES, { path: "package.json" }]),
     ["B13: no entry for cargo", "B13: no entry for gomod"],
   );
+});
+
+// The targeted route passes its OWNER/REPO argument through unchanged, and a
+// mixed-case spelling reaches GitHub as the same repository, but the B13
+// registry key is an exact string (ADR-0093): only the exact casing exempts
+// the reviewed blobs. The label and the API path keep the case the argument
+// had, so the identity the gate reads is the identity it was given.
+test("B13 keys the exemption on the exact owner and repository casing", async () => {
+  const files = [...PROBLEM_INTAKE_FIXTURES, { path: "package.json" }];
+  const gaps = ["B13: no entry for cargo", "B13: no entry for gomod"];
+  for (const [owner, name, expected] of [
+    ["frostyard", "problem-intake", []],
+    ["Frostyard", "problem-intake", gaps],
+    ["frostyard", "Problem-Intake", gaps],
+    ["Frostyard", "Problem-Intake", gaps],
+  ]) {
+    const { label, failures, calls } = await checkB13Record(owner, name, files);
+    assert.equal(label, `${owner}/${name}`);
+    assert.deepEqual(failures, expected, `${owner}/${name}`);
+    assert.ok(
+      calls.includes(`https://api.github.com/repos/${owner}/${name}/contents/${DEPENDABOT_PATH}`),
+      `${owner}/${name}: Dependabot file read at the given case`,
+    );
+    assert.ok(
+      calls.includes(`https://api.github.com/repos/${owner}/${name}/git/trees/HEAD?recursive=1`),
+      `${owner}/${name}: tree read at the given case`,
+    );
+  }
+});
+
+// The real CLI, with an offline fetch stub in place of the GitHub API: GitHub
+// answers a mixed-case spelling as the same repository, so only the registry
+// key's exact case can decide the B13 result. A CLI that lowercases its
+// OWNER/REPO captures would print the lowercase spelling and grant the
+// exemption for Frostyard/Problem-Intake, so both runs assert the exit status,
+// the printed spelling and the exact B13 gaps.
+test("B13: the CLI reads the exemption at the OWNER/REPO case it was given", async () => {
+  const contents = {
+    "mise.toml": '[tools]\ngo = "1.26"\n',
+    "mise.lock": "lockfile_version = 1\n",
+    Makefile: MAKEFILE,
+    "AGENTS.md": AGENTS,
+    ".github/workflows": JSON.stringify([{ type: "file", name: "ci.yml" }]),
+    ".github/workflows/ci.yml": CI_YML,
+    [DEPENDABOT_PATH]: DEPENDABOT_YML + DEPENDABOT_ENTRY.replace("github-actions", "npm"),
+  };
+  const tree = {
+    truncated: false,
+    tree: [
+      { path: DEPENDABOT_PATH, type: "blob", sha: "a".repeat(40) },
+      ...PROBLEM_INTAKE_FIXTURES.map((file) => ({ type: "blob", ...file })),
+    ],
+  };
+  const stub = [
+    "// Offline GitHub stub for the B13 CLI identity test: no network, and a",
+    "// request outside the reviewed problem-intake shape fails the run.",
+    'const API = "https://api.github.com/repos/";',
+    `const CONTENTS = ${JSON.stringify(contents)};`,
+    `const TREE = ${JSON.stringify(tree)};`,
+    "const response = (status, body) => ({",
+    "  status,",
+    "  ok: status >= 200 && status < 300,",
+    "  text: async () => body,",
+    "});",
+    "globalThis.fetch = async (url) => {",
+    '  if (!url.startsWith(API)) throw new Error("offline stub: unexpected request " + url);',
+    '  const [owner, name, ...rest] = url.slice(API.length).split("/");',
+    '  const target = rest.join("/");',
+    '  if (owner.toLowerCase() !== "frostyard" || name.toLowerCase() !== "problem-intake") {',
+    '    throw new Error("offline stub: unexpected repository " + owner + "/" + name);',
+    "  }",
+    '  if (target === "git/trees/HEAD?recursive=1") return response(200, JSON.stringify(TREE));',
+    '  if (!target.startsWith("contents/")) {',
+    '    throw new Error("offline stub: unexpected request " + url);',
+    "  }",
+    '  const filePath = target.slice("contents/".length);',
+    '  return Object.hasOwn(CONTENTS, filePath) ? response(200, CONTENTS[filePath]) : response(404, "");',
+    "};",
+    "",
+  ].join("\n");
+  const root = await mkdtemp(path.join(os.tmpdir(), "core-cli-b13-"));
+  const stubPath = path.join(root, "offline-fetch.mjs");
+  await writeFile(stubPath, stub);
+  const cliPath = path.join(repoRoot, "scripts/check-fleet-conventions.mjs");
+  const summary = "1 repositories checked, 1 workflow files read";
+  for (const [argument, status, line] of [
+    ["frostyard/problem-intake", 0, "ok frostyard/problem-intake"],
+    [
+      "Frostyard/Problem-Intake",
+      1,
+      "FAIL Frostyard/Problem-Intake: B13: no entry for cargo; B13: no entry for gomod",
+    ],
+  ]) {
+    let run;
+    try {
+      const { stdout, stderr } = await execFileAsync(process.execPath, [
+        "--import",
+        pathToFileURL(stubPath).href,
+        cliPath,
+        argument,
+      ], { cwd: repoRoot });
+      run = { status: 0, stdout, stderr };
+    } catch (error) {
+      run = { status: error.code, stdout: error.stdout ?? "", stderr: error.stderr ?? "" };
+    }
+    assert.equal(run.status, status, `${argument}: ${run.stderr}`);
+    assert.deepEqual(run.stdout.trim().split("\n"), [line, summary], argument);
+  }
 });
 
 test("B13 reports a real manifest beside an exempt fixture path", async () => {

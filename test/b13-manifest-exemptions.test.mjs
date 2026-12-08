@@ -157,3 +157,51 @@ test("B13: an ambiguous duplicate path exempts nothing, also with differing SHAs
     assert.deepEqual([...exemptManifestBlobs(PROBLEM_INTAKE, { [PROBLEM_INTAKE]: entries })], []);
   }
 });
+
+// The focused cases below isolate 1 invalid property at a time (ADR-0093: a
+// malformed registry key or blob ID exempts nothing). Each negative has a
+// lowercase, exact control at a different path or in its own registry, so the
+// expected gap can only come from that property, not from a duplicate path,
+// a missing key or another entry.
+
+test("B13: a malformed repository key that exists in the registry exempts nothing", () => {
+  const sha = FIXTURES[0].sha;
+  const validPath = "test/fixtures/reviewed-key/go.mod";
+  const malformedPath = "test/fixtures/malformed-key/go.mod";
+  const registry = {
+    [PROBLEM_INTAKE]: [{ path: validPath, sha }],
+    [`${PROBLEM_INTAKE}/`]: [{ path: malformedPath, sha }],
+  };
+  // The malformed key is present, with an otherwise valid entry, and still
+  // exempts nothing; the exact key beside it keeps its own exemption.
+  assert.deepEqual([...exemptManifestBlobs(`${PROBLEM_INTAKE}/`, registry)], []);
+  assert.deepEqual([...exemptManifestBlobs(PROBLEM_INTAKE, registry)], [[validPath, sha]]);
+});
+
+test("B13: an abbreviated blob ID at an otherwise valid entry exempts nothing", () => {
+  const sha = FIXTURES[0].sha;
+  const path = "test/fixtures/abbreviated-sha/go.mod";
+  assert.deepEqual([...exemptManifestBlobs(PROBLEM_INTAKE, { [PROBLEM_INTAKE]: [{ path, sha }] })], [[path, sha]]);
+  for (const short of [7, 12, 39]) {
+    const abbreviated = sha.slice(0, short);
+    assert.deepEqual(
+      [...exemptManifestBlobs(PROBLEM_INTAKE, { [PROBLEM_INTAKE]: [{ path, sha: abbreviated }] })],
+      [],
+      abbreviated,
+    );
+  }
+});
+
+test("B13: an uppercase blob ID at an otherwise valid entry exempts nothing", () => {
+  const path = "test/fixtures/uppercase-sha/Cargo.toml";
+  const shas = [FIXTURES[0].sha, "a".repeat(64)];
+  for (const sha of shas) {
+    assert.deepEqual([...exemptManifestBlobs(PROBLEM_INTAKE, { [PROBLEM_INTAKE]: [{ path, sha }] })], [[path, sha]]);
+    const uppercase = sha.toUpperCase();
+    assert.deepEqual(
+      [...exemptManifestBlobs(PROBLEM_INTAKE, { [PROBLEM_INTAKE]: [{ path, sha: uppercase }] })],
+      [],
+      uppercase,
+    );
+  }
+});
