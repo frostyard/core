@@ -229,7 +229,10 @@ most of them.
 - A finding names the rule ID and quotes the checker's line. Its sweep key
   is `<repo>/baseline-B17`.
 - A rule that conflicts with a repository's own accepted ADR is a
-  "conflict" finding that quotes both; the sweep does not choose.
+  "conflict" finding under the [baseline's conflict
+  procedure](repository-baseline.md#rules): it quotes the applicable
+  README rule, the core organization ADR that governs that rule, and the
+  repository's accepted ADR; the sweep does not choose between them.
 - A change to a rule changes the checker, its test and the templates in
   the same pull request, and needs an ADR that amends ADR-0072.
 
