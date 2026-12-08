@@ -257,8 +257,12 @@ removed. -->
   It runs as CI's required `fleet-conventions` job, not part of `check`/`verify`;
   run `npm ci` first in the core checkout, then
   `node scripts/check-fleet-conventions.mjs OWNER/REPO...` to check other
-  repositories. Its readers live in `scripts/lib/ci-gate.mjs` and are
-  tested in `test/ci-gate.test.mjs`.
+  repositories. A row B13 exemption matches the exact registry key: the
+  check keeps the case of its `OWNER/REPO` argument, so a mixed-case owner
+  or repository name, which GitHub reads as the same repository, gets no
+  exemption ([ADR-0093](docs/adr/0093-exempt-exact-tracked-fixture-manifests-from-row-b13.md)).
+  Its readers live in `scripts/lib/ci-gate.mjs` and are tested in
+  `test/ci-gate.test.mjs`.
 - Declare every GitHub Actions secret's expiry in
   [.github/secrets-expiry.json](.github/secrets-expiry.json) — metadata only,
   closed schema, `warn_days_before` at least 30 and `never_relax` true

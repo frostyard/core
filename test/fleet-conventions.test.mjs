@@ -304,7 +304,7 @@ const PROBLEM_INTAKE_FIXTURES = [
   },
 ];
 
-async function checkB13For(owner, name, files) {
+async function checkB13Record(owner, name, files) {
   const tree = JSON.stringify({
     truncated: false,
     tree: [
@@ -317,7 +317,21 @@ async function checkB13For(owner, name, files) {
     ":tree": { status: 200, body: tree },
   }));
   const [result] = await checkFleetConventions(fetchImpl, "", [{ owner, name }]);
-  return result.failures;
+  return { label: result.label, failures: result.failures, calls: fetchImpl.calls };
+}
+
+async function checkB13For(owner, name, files) {
+  return (await checkB13Record(owner, name, files)).failures;
+}
+
+// A B13 result is the gap list for the repository, never a fail-closed read
+// error: every line is a B13 gap, and a read error, which names the
+// repository instead, is asserted absent, so a failed API lookup cannot pass
+// as the expected identity result.
+function assertB13Gaps(failures, expected, message) {
+  assert.deepEqual(failures, expected, message);
+  assert.ok(failures.every((line) => line.startsWith("B13: ")), message);
+  assert.ok(!failures.some((line) => /request failed|not readable|is truncated/.test(line)), message);
 }
 
 test("B13 exempts the exact reviewed problem-intake blobs through the gate", async () => {
@@ -332,6 +346,34 @@ test("B13 gives another repository with the same paths and blobs no exemption", 
     await checkB13For("frostyard", "another-repo", [...PROBLEM_INTAKE_FIXTURES, { path: "package.json" }]),
     ["B13: no entry for cargo", "B13: no entry for gomod"],
   );
+});
+
+// The targeted route passes its OWNER/REPO argument through unchanged, and a
+// mixed-case spelling reaches GitHub as the same repository, but the B13
+// registry key is an exact string (ADR-0093): only the exact casing exempts
+// the reviewed blobs. The label and the API path keep the case the argument
+// had, so the identity the gate reads is the identity it was given.
+test("B13 keys the exemption on the exact owner and repository casing", async () => {
+  const files = [...PROBLEM_INTAKE_FIXTURES, { path: "package.json" }];
+  const gaps = ["B13: no entry for cargo", "B13: no entry for gomod"];
+  for (const [owner, name, expected] of [
+    ["frostyard", "problem-intake", []],
+    ["Frostyard", "problem-intake", gaps],
+    ["frostyard", "Problem-Intake", gaps],
+    ["Frostyard", "Problem-Intake", gaps],
+  ]) {
+    const { label, failures, calls } = await checkB13Record(owner, name, files);
+    assert.equal(label, `${owner}/${name}`);
+    assertB13Gaps(failures, expected, `${owner}/${name}`);
+    assert.ok(
+      calls.includes(`https://api.github.com/repos/${owner}/${name}/contents/${DEPENDABOT_PATH}`),
+      `${owner}/${name}: Dependabot file read at the given case`,
+    );
+    assert.ok(
+      calls.includes(`https://api.github.com/repos/${owner}/${name}/git/trees/HEAD?recursive=1`),
+      `${owner}/${name}: tree read at the given case`,
+    );
+  }
 });
 
 test("B13 reports a real manifest beside an exempt fixture path", async () => {
