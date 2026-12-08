@@ -261,7 +261,7 @@ removed. -->
   check keeps the case of its `OWNER/REPO` argument, so a mixed-case owner
   or repository name, which GitHub reads as the same repository, gets no
   exemption ([ADR-0093](docs/adr/0093-exempt-exact-tracked-fixture-manifests-from-row-b13.md)).
-  Its readers live in `scripts/lib/ci-gate.mjs` and are tested in
+  The check's readers live in `scripts/lib/ci-gate.mjs` and are tested in
   `test/ci-gate.test.mjs`.
 - Declare every GitHub Actions secret's expiry in
   [.github/secrets-expiry.json](.github/secrets-expiry.json) — metadata only,
