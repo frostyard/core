@@ -87,19 +87,20 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
   lose the exemption, and every other manifest stays in scope);
   with
   `OWNER/REPO` arguments, `node scripts/check-fleet-conventions.mjs`
-  checks any repository, not only the enabled ones. Run `npm ci` first in
-  the core checkout. The B13 check reads the Dependabot file and then the
-  repository's git tree: up to 2 GitHub API requests for a repository that
-  has the file, and a missing file ends the check before the tree request.
-  Under ADR-0092 the gate is mechanical: it reads the same shape for
-  every enabled repository and fails a row B13 gap even when the
-  repository's accepted ADR conflicts with the row. When B13
-  conflicts with a repository's own accepted ADR, for example a
-  repository ADR that requires a second Dependabot entry for 1
-  ecosystem where ADR-0089 allows exactly 1, the weekly conformance
-  sweep files a "conflict" finding that quotes the applicable B13
-  rule, the organization ADR that governs it, and the repository's
-  accepted ADR; it does not adjudicate the conflict
+  checks the named repositories, including repositories outside the
+  enabled set. Run `npm ci` first in the core checkout. The B13 check
+  reads the Dependabot file and then the repository's git tree: up to 2
+  GitHub API requests for a repository that has the file, and a missing
+  file ends the check before the tree request. Under ADR-0092 the gate is
+  mechanical: with no `OWNER/REPO` argument it reads the default branch
+  of every enabled repository and fails on a row B13 gap even when the
+  repository's accepted ADR conflicts with the row. When B13 conflicts
+  with a repository's own accepted ADR, for example a repository ADR
+  that requires a second Dependabot entry for 1 ecosystem where ADR-0089
+  allows exactly 1, the weekly conformance sweep files a "conflict"
+  finding that quotes the applicable B13 rule, the organization ADR that
+  governs it, and the repository's accepted ADR; it does not adjudicate
+  the conflict
   ([repository baseline](../specs/repository-baseline.md#rules)).
   - **Rollouts.** A change rolled out to many repositories runs
     `make ci` in each clone before it pushes there. A pass in 1

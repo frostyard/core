@@ -165,7 +165,10 @@ records the sweep would cite.
   output at a named commit. The sweep's key for it is
   `<repo>/baseline-<ID>` (for example `updex/baseline-B13`).
 - A row that conflicts with a repository's own accepted ADR is a
-  "conflict" finding that quotes both; the sweep does not choose.
+  "conflict" finding that quotes the applicable row's rule, the core
+  organization ADR that governs that rule, and the repository's accepted
+  ADR; the sweep does not choose between them. The governing ADR varies
+  with the rule, and the finding names it rather than a fixed ADR.
 - A new row, or a change to a row's rule, comes with a new or amending ADR
   in core.
 
