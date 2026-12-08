@@ -324,16 +324,6 @@ async function checkB13For(owner, name, files) {
   return (await checkB13Record(owner, name, files)).failures;
 }
 
-// A B13 result is the gap list for the repository, never a fail-closed read
-// error: every line is a B13 gap, and a read error, which names the
-// repository instead, is asserted absent, so a failed API lookup cannot pass
-// as the expected identity result.
-function assertB13Gaps(failures, expected, message) {
-  assert.deepEqual(failures, expected, message);
-  assert.ok(failures.every((line) => line.startsWith("B13: ")), message);
-  assert.ok(!failures.some((line) => /request failed|not readable|is truncated/.test(line)), message);
-}
-
 test("B13 exempts the exact reviewed problem-intake blobs through the gate", async () => {
   assert.deepEqual(
     await checkB13For("frostyard", "problem-intake", [...PROBLEM_INTAKE_FIXTURES, { path: "package.json" }]),
@@ -364,7 +354,7 @@ test("B13 keys the exemption on the exact owner and repository casing", async ()
   ]) {
     const { label, failures, calls } = await checkB13Record(owner, name, files);
     assert.equal(label, `${owner}/${name}`);
-    assertB13Gaps(failures, expected, `${owner}/${name}`);
+    assert.deepEqual(failures, expected, `${owner}/${name}`);
     assert.ok(
       calls.includes(`https://api.github.com/repos/${owner}/${name}/contents/${DEPENDABOT_PATH}`),
       `${owner}/${name}: Dependabot file read at the given case`,

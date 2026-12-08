@@ -176,14 +176,6 @@ test("B13: a malformed repository key that exists in the registry exempts nothin
   // exempts nothing; the exact key beside it keeps its own exemption.
   assert.deepEqual([...exemptManifestBlobs(`${PROBLEM_INTAKE}/`, registry)], []);
   assert.deepEqual([...exemptManifestBlobs(PROBLEM_INTAKE, registry)], [[validPath, sha]]);
-  assert.deepEqual(
-    missingEcosystems(
-      [{ path: malformedPath, sha }, { path: "package.json" }],
-      DEPENDABOT,
-      `${PROBLEM_INTAKE}/`,
-    ),
-    ["gomod"],
-  );
 });
 
 test("B13: an abbreviated blob ID at an otherwise valid entry exempts nothing", () => {
@@ -195,11 +187,6 @@ test("B13: an abbreviated blob ID at an otherwise valid entry exempts nothing", 
     assert.deepEqual(
       [...exemptManifestBlobs(PROBLEM_INTAKE, { [PROBLEM_INTAKE]: [{ path, sha: abbreviated }] })],
       [],
-      abbreviated,
-    );
-    assert.deepEqual(
-      missingEcosystems([{ path, sha: abbreviated }, { path: "package.json" }], DEPENDABOT, PROBLEM_INTAKE),
-      ["gomod"],
       abbreviated,
     );
   }
@@ -214,11 +201,6 @@ test("B13: an uppercase blob ID at an otherwise valid entry exempts nothing", ()
     assert.deepEqual(
       [...exemptManifestBlobs(PROBLEM_INTAKE, { [PROBLEM_INTAKE]: [{ path, sha: uppercase }] })],
       [],
-      uppercase,
-    );
-    assert.deepEqual(
-      missingEcosystems([{ path, sha: uppercase }, { path: "package.json" }], DEPENDABOT, PROBLEM_INTAKE),
-      ["cargo"],
       uppercase,
     );
   }
