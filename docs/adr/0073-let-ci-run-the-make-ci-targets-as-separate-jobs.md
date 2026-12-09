@@ -68,3 +68,4 @@ parallel and the ruleset requires each job by name.
   [ADR-0038](0038-scope-the-test-name-filter-to-chairlift.md)
 - Amended in part by: [ADR-0083](0083-run-the-ci-gate-locally-as-make-ci.md)
   (`ciCoverageGaps` lives in `scripts/lib/ci-gate.mjs`; `make a b` runs both targets)
+- Amended in part by: [ADR-0095](0095-recognize-static-matrix-splits-in-ci.md)
