@@ -421,6 +421,102 @@ test("B12: ciCoverageGaps counts each target of 1 make call (ADR-0083)", () => {
   assert.deepEqual(ciCoverageGaps("ci: verify\n", "on: [pull_request]\njobs:\n  a:\n    steps:\n      - run: echo 'run make ci'\n"), ["make verify"]);
 });
 
+// Frostnotes #314: the job-level env binds the three race shards; the
+// separate aggregate waits for the matrix, but does not run any shard itself.
+const splitRaceMakefile = `ci: verify race
+verify:
+	go test ./...
+race: race-rest race-sim race-sim-checkptr
+race-rest race-sim race-sim-checkptr:
+	go test -race ./...
+`;
+const splitRaceWorkflow = `on: [pull_request]
+jobs:
+  verify:
+    steps:
+      - run: make verify
+  race-shards:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [rest, sim, sim-checkptr]
+    env:
+      SHARD: \${{ matrix.shard }}
+    steps:
+      - name: Race shard
+        run: make "race-$SHARD"
+  race:
+    needs: race-shards
+    if: always()
+    steps:
+      - run: test "\${{ needs.race-shards.result }}" = success
+`;
+const splitRaceGap = ["make race (split matrix must run each of race-rest, race-sim, race-sim-checkptr exactly once)"];
+
+test("B12: accepts Frostnotes' three race shards through the same-job matrix binding", () => {
+  assert.deepEqual(ciCoverageGaps(splitRaceMakefile, splitRaceWorkflow), []);
+  const alias = splitRaceMakefile + "shard-rest: race-rest\nshard-sim: race-sim\nshard-sim-checkptr: race-sim-checkptr\n";
+  assert.deepEqual(ciCoverageGaps(alias, splitRaceWorkflow.replace('make "race-$SHARD"', 'make "shard-${SHARD}"')), []);
+});
+
+test("B12: rejects missing, extra and duplicate shards", () => {
+  for (const shards of ["rest, sim", "rest, sim, sim-checkptr, other", "rest, sim, other", "rest, sim, sim"]) {
+    assert.deepEqual(ciCoverageGaps(splitRaceMakefile, splitRaceWorkflow.replace("rest, sim, sim-checkptr", shards)), splitRaceGap);
+  }
+  const alias = splitRaceMakefile + "alias-rest: race-rest race-sim\nalias-sim: race-sim\nalias-sim-checkptr: race-sim-checkptr\n";
+  assert.deepEqual(ciCoverageGaps(alias, splitRaceWorkflow.replace("race-$SHARD", "alias-$SHARD")), splitRaceGap);
+});
+
+test("B12: rejects unresolved bindings and keeps matrix evidence in its own job and step", () => {
+  for (const workflow of [
+    splitRaceWorkflow.replace("matrix.shard", "matrix.missing"),
+    splitRaceWorkflow.replace("$SHARD", "$SHARD_SUFFIX"),
+    splitRaceWorkflow.replace('"race-$SHARD"', "'race-$SHARD'"),
+    splitRaceWorkflow.replace("race-$SHARD", "race-\\$SHARD"),
+    splitRaceWorkflow.replace("SHARD: $", "OTHER: $"),
+    splitRaceWorkflow.replace("    env:", "  another-job:\n    env:"),
+    splitRaceWorkflow.replace("    steps:\n      - name: Race shard", "  another-job:\n    steps:\n      - name: Race shard"),
+    splitRaceWorkflow.replace("        run: make", "        env:\n          SHARD: rest\n        run: make"),
+    splitRaceWorkflow.replace("        run: make", "        if: matrix.shard != 'rest'\n        run: make"),
+    splitRaceWorkflow.replace("      matrix:", "      matrix: \${{ fromJSON(inputs.shards) }}\n      other:"),
+    splitRaceWorkflow.replace("sim-checkptr]", "sim-checkptr]\n        exclude: [{shard: sim}]"),
+    splitRaceWorkflow.replace("sim-checkptr]", "sim-checkptr]\n        include: [{shard: other}]"),
+    splitRaceWorkflow.replace("sim-checkptr]", "sim-checkptr]\n        os: [linux, windows]"),
+    splitRaceWorkflow.replace("    steps:\n      - name: Race shard", "    env-data: |\n      steps:\n        - run: make race-$SHARD\n    steps:\n      - name: Race shard").replace('run: make "race-$SHARD"', "run: echo race"),
+    splitRaceWorkflow.replace('        run: make "race-$SHARD"', '        env:\n          run: make "race-$SHARD"'),
+    splitRaceWorkflow.replace('run: make "race-$SHARD"', 'run: make -f Other "race-$SHARD"'),
+    splitRaceWorkflow.replace('run: make "race-$SHARD"', 'run: echo "see https://example.org/make $SHARD"'),
+    splitRaceWorkflow.replace('run: make "race-$SHARD"', 'run: remake "race-$SHARD"'),
+  ]) {
+    assert.deepEqual(ciCoverageGaps(splitRaceMakefile, workflow), splitRaceGap, workflow);
+  }
+  assert.deepEqual(ciCoverageGaps(splitRaceMakefile, splitRaceWorkflow.replace("on: [pull_request]\n", "env:\n  SHARD: ${{ matrix.shard }}\n").replace("    env:\n      SHARD: ${{ matrix.shard }}\n", "")), splitRaceGap);
+});
+
+test("B12: matrix expansion does not stand in for a split target with a recipe", () => {
+  const withRecipe = splitRaceMakefile.replace("race-sim-checkptr\n", "race-sim-checkptr\n\tgo vet ./...\n");
+  assert.deepEqual(ciCoverageGaps(withRecipe, splitRaceWorkflow), ["make race"]);
+  assert.deepEqual(ciCoverageGaps(withRecipe, splitRaceWorkflow.replace('make "race-$SHARD"', "make race")), []);
+});
+
+test("B12: recognizes supported matrix YAML shapes and fails closed on empty input", () => {
+  const check = (workflow) => assert.deepEqual(ciCoverageGaps(splitRaceMakefile, workflow), []);
+  check(splitRaceWorkflow.replace("shard: [rest, sim, sim-checkptr]", "'shard': ['rest', # comment\n\n          \"sim\", sim-checkptr,]"));
+  for (const indent of ["        ", "          "]) {
+    check(splitRaceWorkflow.replace("shard: [rest, sim, sim-checkptr]", `shard: # comment\n${indent}- rest\n\n${indent}- sim\n${indent}- sim-checkptr`));
+  }
+  check(splitRaceWorkflow.replace("    steps:\n      - name: Race shard\n        run:", "    steps: # comment\n    - name: Race shard\n      run:"));
+  check(splitRaceWorkflow.replace('run: make "race-$SHARD"', `'run': 'make "race-$SHARD"'`));
+  for (const style of ["|-", ">-"]) {
+    check(splitRaceWorkflow.replace('run: make "race-$SHARD"', `run: ${style}\n          make "race-$SHARD"`));
+  }
+  check("\uFEFF" + splitRaceWorkflow.trimEnd().replaceAll("\n", "\r\n"));
+  const invalid = Buffer.from(splitRaceWorkflow);
+  invalid[invalid.indexOf("sim-checkptr]")] = 0xff;
+  assert.deepEqual(ciCoverageGaps(splitRaceMakefile, invalid.toString("utf8")), splitRaceGap);
+  assert.deepEqual(ciCoverageGaps(splitRaceMakefile, ""), ["make verify", ...splitRaceGap]);
+});
+
 test("B12: core's ci.yml runs make ci on pull requests", () => {
   const ci = read(".github/workflows/ci.yml");
   assert.match(ci, /pull_request/);
