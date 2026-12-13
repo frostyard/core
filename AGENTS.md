@@ -343,6 +343,22 @@ This repo hosts org-wide shared material only:
   tests that gate them. Change it only alongside the matching ADR or design
   change.
 
+## Releases and dependencies
+
+- **Tag format:** none.
+- **How a release starts.** Core has no release workflow and no GitHub
+  releases. Repositories consume the shared files and workflows by commit.
+  `sync-skills.yml` distributes skill changes on its own schedule or by
+  manual dispatch.
+- **Who tags.** The maintainer. Agents never tag, push tags or release.
+- **Version rule.** Core has no repository release version. Consumers use
+  the revision or version declared by the surface they consume.
+- **Internal dependencies.** No Frostyard or bketelsen package is pinned in
+  `package.json`. `.github/workflows/risk-paths-caller.yml` calls core's
+  own reusable workflow by local path.
+- **Who uses this repository.** ChairLift, Snowkit and TrueNAS MCP pin
+  core's reusable PR triage workflow in `.github/workflows/risk-paths.yml`.
+
 ## Documentation rules (enforced)
 
 Docs live in `docs/` in four categories. **Every new doc starts from its
