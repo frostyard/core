@@ -356,8 +356,12 @@ This repo hosts org-wide shared material only:
 - **Internal dependencies.** No Frostyard or bketelsen package is pinned in
   `package.json`. `.github/workflows/risk-paths-caller.yml` calls core's
   own reusable workflow by local path.
-- **Who uses this repository.** ChairLift, Snowkit and TrueNAS MCP pin
-  core's reusable PR triage workflow in `.github/workflows/risk-paths.yml`.
+- **Who uses this repository.** Many `frostyard` and `bketelsen` repositories
+  pin core's reusable PR triage workflow by commit SHA. See the
+  [caller inventory](https://github.com/frostyard/core/issues/287).
+  Several also copy core scripts and check their hashes in
+  `scripts/check-template.mjs`. `sync-skills.yml` syncs managed skills to
+  the repositories listed in `.github/skills-sync.json`.
 
 ## Documentation rules (enforced)
 
