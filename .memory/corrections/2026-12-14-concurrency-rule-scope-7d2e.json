@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-14",
+  "scope": "Workflow concurrency rules",
+  "correction": "State a concurrency rule only for runs it can tell apart when they start, and narrow earlier guarantees that the rest can still break.",
+  "evidence": "Cross-review of https://github.com/frostyard/core/pull/318 found that ADR-0096 claimed only a publishing run cancels, while a run can pass the start test and then skip its publishing job.",
+  "promoted_to": "AGENTS.md"
+}

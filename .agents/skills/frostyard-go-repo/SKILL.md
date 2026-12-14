@@ -124,10 +124,11 @@ Rules:
      neither cancels nor replaces a publication. This covers only tests on
      values known when the run starts: a publishing job that is skipped because
      a job it needs failed has already joined the publishing group
-     ([core ADR-0096](https://github.com/frostyard/core/blob/main/docs/adr/0096-cancel-a-rolling-dev-release-only-from-a-run-that-publishes.md)).
+     ([core ADR-0096](https://github.com/frostyard/core/blob/main/docs/adr/0096-keep-runs-that-fail-the-publishing-test-out-of-the-group.md)).
      Concurrency groups are repository-scoped, so do not substitute the
-     project name. Cancelling a stale run selects the newest tested `main`
-     commit and prevents overlapping uploads to the singleton release.
+     project name. Cancelling a stale run prevents overlapping uploads to the
+     singleton release. It selects the newest tested `main` commit, and repairs
+     a partly changed release, only when that newest run publishes.
 4. **Write the repo's agent surface** (CLAUDE.md/AGENTS.md per the repo's
    instruction-surface convention): build commands, architecture map,
    code-pattern rules — mirror updex's CLAUDE.md sections.

@@ -1,4 +1,4 @@
-# 0096 — Cancel a rolling dev release only from a run that publishes
+# 0096 — Keep runs that fail the publishing test out of the group
 
 - **Status:** Accepted; amends [ADR-0034](0034-cancel-stale-rolling-dev-releases.md) in part
 - **Date:** 2026-12-14
@@ -43,7 +43,9 @@ the `github`, `inputs` and `vars` contexts. It does not cover a result that
 exists only after the run starts, such as the outcome of a job that the
 publishing job needs.
 
-This replaces the exact block in the decision of ADR-0034. The rest of that
+This replaces the exact block in the decision of ADR-0034 and narrows 2 of its
+consequences: that publication selects the newest tested `main` commit, and
+that the newest run repairs a partly changed `dev` release. The rest of that
 ADR stands.
 
 ## Consequences
@@ -53,7 +55,10 @@ ADR stands.
 - A run that joins `goreleaser-nightly` and then skips its publishing job, for
   example because a job that it needs failed, still cancels or replaces a
   publication.
-- A newer run that publishes still cancels the older one, as in ADR-0034.
+- The 2 narrowed consequences of ADR-0034 hold only when the newest run in
+  `goreleaser-nightly` publishes. A run that cancels a publication and then
+  skips its publishing job leaves that commit unpublished and can leave the
+  `dev` release partly changed until the next run that publishes.
 - The block is no longer a literal that every repository copies unchanged: the
   expression follows the trigger of the workflow.
 - Each repository that publishes a `dev` release changes its workflow and any
