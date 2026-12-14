@@ -114,6 +114,7 @@ which baseline rows do not apply here.
 - [0093 — Exempt exact tracked fixture manifests from row B13](adr/0093-exempt-exact-tracked-fixture-manifests-from-row-b13.md)
 - [0094 — Recognize released product-owned guides](adr/0094-recognize-released-product-owned-guides.md)
 - [0095 — Recognize static matrix splits in CI](adr/0095-recognize-static-matrix-splits-in-ci.md)
+- [0096 — Cancel a rolling dev release only from a run that publishes](adr/0096-cancel-a-rolling-dev-release-only-from-a-run-that-publishes.md)
 
 ### Design
 

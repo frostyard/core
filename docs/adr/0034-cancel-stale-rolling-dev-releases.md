@@ -65,6 +65,8 @@ that guidance as part of the rollout tracked in the
 
 ## References
 
+- Amended in part by:
+  [ADR-0096](0096-cancel-a-rolling-dev-release-only-from-a-run-that-publishes.md)
 - Shapes: the
   [frostyard-go-repo skill](../../.agents/skills/frostyard-go-repo/SKILL.md)
   and [org portfolio roadmap](../plans/0002-org-portfolio-roadmap.md); implemented
