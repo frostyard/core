@@ -18,36 +18,34 @@ a run that publishes nothing still joins the group and, with
 
 ## Decision
 
-The block stays at the top level with the group `goreleaser-nightly`. Where the
-publishing job has a condition, `cancel-in-progress` is that same test, so only
-a run that publishes cancels the run in progress. A workflow that publishes
-after a push to `main` uses:
+The block stays at the top level with `cancel-in-progress: true`. Where the
+publishing job has a condition, the `group` expression applies that same test:
+a run that publishes joins `goreleaser-nightly`, and a run that will be
+skipped gets a group of its own. A workflow that publishes after a push to
+`main` uses:
 
 ```yaml
 concurrency:
-  group: goreleaser-nightly
-  cancel-in-progress: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+  group: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && 'goreleaser-nightly' || format('snapshot-skipped-{0}', github.run_id) }}
+  cancel-in-progress: true
 
 jobs:
   snapshot:
     if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
 ```
 
-The job's `if` and the value of `cancel-in-progress` change together. A
-workflow whose publishing job has no condition keeps
-`cancel-in-progress: true`.
+The job's `if` and the test in `group` change together. A workflow whose
+publishing job has no condition keeps the literal group
+`goreleaser-nightly`.
 
 This replaces the exact block in the decision of ADR-0034. The rest of that
 ADR stands.
 
 ## Consequences
 
-- A run that will be skipped waits for the publication in progress instead of
-  cancelling it.
-- GitHub keeps at most one pending run in a group, and a newer run replaces it
-  whatever the value of `cancel-in-progress`. A publishing run is pending while
-  the run that it cancels stops. A skipped run that arrives in that time
-  replaces it, and no snapshot is published until the next run that publishes.
+- A run that will be skipped neither cancels the publication in progress nor
+  replaces a pending one.
+- A newer run that publishes still cancels the older one, as in ADR-0034.
 - The block is no longer a literal that every repository copies unchanged: the
   expression follows the trigger of the workflow.
 - Each repository that publishes a `dev` release changes its workflow and any
@@ -55,13 +53,14 @@ ADR stands.
 
 ## Alternatives considered
 
+- **Make only `cancel-in-progress` conditional:** a skipped run then waits, but
+  GitHub keeps at most one pending run in a group. A skipped run that arrives
+  while a publishing run is pending replaces it, and no snapshot is published
+  until the next run that publishes.
 - **Move the group to the publishing job:** GitHub's documentation does not
   state whether a skipped job joins a job-level group.
-- **Give each skipped run its own group:** this also keeps a skipped run from
-  replacing a pending publication, but the group name becomes an expression
-  instead of the literal that ADR-0034 chose for recognition and audit.
-- **Keep `cancel-in-progress: true` for every run:** a run that publishes
-  nothing can then leave the `dev` release partly updated.
+- **Keep one literal group for every run:** a run that publishes nothing can
+  then cancel a publication and leave the `dev` release partly updated.
 
 ## References
 

@@ -115,13 +115,13 @@ Rules:
 
      ```yaml
      concurrency:
-       group: goreleaser-nightly
-       cancel-in-progress: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+       group: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && 'goreleaser-nightly' || format('snapshot-skipped-{0}', github.run_id) }}
+       cancel-in-progress: true
      ```
 
      Give the publishing job the same test as its `if`, and change the two
-     together. A run that will be skipped then waits instead of cancelling a
-     publication in progress
+     together. A run that will be skipped then gets a group of its own, so it
+     neither cancels nor replaces a publication
      ([core ADR-0096](https://github.com/frostyard/core/blob/main/docs/adr/0096-cancel-a-rolling-dev-release-only-from-a-run-that-publishes.md)).
      Concurrency groups are repository-scoped, so do not substitute the
      project name. Cancelling a stale run selects the newest tested `main`
@@ -271,8 +271,8 @@ vulnerability that a Go patch release fixes:
   prefix so org packages sort together in the APT repository.
 - `make lint` silently skips if golangci-lint isn't installed — CI is the
   backstop, so don't treat a quiet local `make check` as proof lint ran.
-- Don't set the snapshot workflow's `cancel-in-progress` to a plain `true` or
-  `false` when its publishing job has a condition — see step 3.
+- Don't disable the snapshot workflow's `cancel-in-progress`, and don't let a
+  run that will be skipped join `goreleaser-nightly` — see step 3.
 - Don't trust `svu next` without a look at the commits: a `feat(deps)`
   Dependabot prefix makes it a minor bump — see "Before the tag".
 - Don't edit a release body before the release run ends:
