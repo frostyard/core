@@ -65,6 +65,8 @@ that guidance as part of the rollout tracked in the
 
 ## References
 
+- Amended in part by:
+  [ADR-0096](0096-keep-runs-that-fail-the-publishing-test-out-of-the-group.md)
 - Shapes: the
   [frostyard-go-repo skill](../../.agents/skills/frostyard-go-repo/SKILL.md)
   and [org portfolio roadmap](../plans/0002-org-portfolio-roadmap.md); implemented

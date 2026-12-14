@@ -294,6 +294,10 @@ removed. -->
 - Conformance alias symlinks are listed in
   [ADR-0029](docs/adr/0029-acmm-conformance-via-canonical-aliases.md) —
   edit their canonical targets, never the aliases.
+- A rule about a workflow's `concurrency` says which runs it covers. A
+  top-level `group` reads only values known when the run starts, so the rule
+  promises nothing about a job skipped later, and it narrows each earlier
+  guarantee that needs the newest run to publish.
 - Corrections go to 1 file under `.memory/corrections/` (five-field
   schema, canonical form, [ADR-0018](docs/adr/0018-org-wide-agent-instruction-and-knowledge-surfaces.md),
   [ADR-0081](docs/adr/0081-store-each-correction-in-a-file-of-its-own.md);
