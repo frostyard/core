@@ -343,6 +343,26 @@ This repo hosts org-wide shared material only:
   tests that gate them. Change it only alongside the matching ADR or design
   change.
 
+## Releases and dependencies
+
+- **Tag format:** none.
+- **How a release starts.** Core has no release workflow and no GitHub
+  releases. Repositories consume the shared files and workflows by commit.
+  `sync-skills.yml` distributes skill changes on its own schedule or by
+  manual dispatch.
+- **Who tags.** The maintainer. Agents never tag, push tags or release.
+- **Version rule.** Core has no repository release version. Consumers use
+  the revision or version declared by the surface they consume.
+- **Internal dependencies.** No Frostyard or bketelsen package is pinned in
+  `package.json`. `.github/workflows/risk-paths-caller.yml` calls core's
+  own reusable workflow by local path.
+- **Who uses this repository.** Many `frostyard` and `bketelsen` repositories
+  pin core's reusable PR triage workflow by commit SHA. See the
+  [caller inventory](https://github.com/frostyard/core/issues/287).
+  Several also copy core scripts and check their hashes in
+  `scripts/check-template.mjs`. `sync-skills.yml` syncs managed skills to
+  the repositories listed in `.github/skills-sync.json`.
+
 ## Documentation rules (enforced)
 
 Docs live in `docs/` in four categories. **Every new doc starts from its
