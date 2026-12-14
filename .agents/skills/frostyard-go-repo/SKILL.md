@@ -120,8 +120,10 @@ Rules:
      ```
 
      Give the publishing job the same test as its `if`, and change the two
-     together. A run that will be skipped then gets a group of its own, so it
-     neither cancels nor replaces a publication
+     together. A run that fails that test then gets a group of its own, so it
+     neither cancels nor replaces a publication. This covers only tests on
+     values known when the run starts: a publishing job that is skipped because
+     a job it needs failed has already joined the publishing group
      ([core ADR-0096](https://github.com/frostyard/core/blob/main/docs/adr/0096-cancel-a-rolling-dev-release-only-from-a-run-that-publishes.md)).
      Concurrency groups are repository-scoped, so do not substitute the
      project name. Cancelling a stale run selects the newest tested `main`
@@ -272,7 +274,7 @@ vulnerability that a Go patch release fixes:
 - `make lint` silently skips if golangci-lint isn't installed — CI is the
   backstop, so don't treat a quiet local `make check` as proof lint ran.
 - Don't disable the snapshot workflow's `cancel-in-progress`, and don't let a
-  run that will be skipped join `goreleaser-nightly` — see step 3.
+  run that fails the job's `if` join `goreleaser-nightly` — see step 3.
 - Don't trust `svu next` without a look at the commits: a `feat(deps)`
   Dependabot prefix makes it a minor bump — see "Before the tag".
 - Don't edit a release body before the release run ends:

@@ -19,10 +19,10 @@ a run that publishes nothing still joins the group and, with
 ## Decision
 
 The block stays at the top level with `cancel-in-progress: true`. Where the
-publishing job has a condition, the `group` expression applies that same test:
-a run that publishes joins `goreleaser-nightly`, and a run that will be
-skipped gets a group of its own. A workflow that publishes after a push to
-`main` uses:
+publishing job has a condition on values that are known when the run starts,
+the `group` expression applies that same test: a run that passes it joins
+`goreleaser-nightly`, and a run that fails it gets a group of its own. A
+workflow that publishes after a push to `main` uses:
 
 ```yaml
 concurrency:
@@ -38,13 +38,21 @@ The job's `if` and the test in `group` change together. A workflow whose
 publishing job has no condition keeps the literal group
 `goreleaser-nightly`.
 
+The rule covers only what the top-level `group` expression can read, which is
+the `github`, `inputs` and `vars` contexts. It does not cover a result that
+exists only after the run starts, such as the outcome of a job that the
+publishing job needs.
+
 This replaces the exact block in the decision of ADR-0034. The rest of that
 ADR stands.
 
 ## Consequences
 
-- A run that will be skipped neither cancels the publication in progress nor
-  replaces a pending one.
+- A run that fails the test at its start neither cancels the publication in
+  progress nor replaces a pending one.
+- A run that joins `goreleaser-nightly` and then skips its publishing job, for
+  example because a job that it needs failed, still cancels or replaces a
+  publication.
 - A newer run that publishes still cancels the older one, as in ADR-0034.
 - The block is no longer a literal that every repository copies unchanged: the
   expression follows the trigger of the workflow.
