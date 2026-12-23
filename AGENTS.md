@@ -8,12 +8,15 @@ Start at [docs/README.md](docs/README.md). Before a packaging, product-shape,
 or priority decision, read [docs/tenets.md](docs/tenets.md).
 
 This file (`AGENTS.md`) is the CANONICAL agent instructions — `CLAUDE.md`,
-`GEMINI.md`, `CONTRIBUTING.md`, `.cursorrules`, and
-`.github/copilot-instructions.md` are symlinks to it, and `.claude/skills`
-symlinks to `.agents/skills/`
+`GEMINI.md`, `.cursorrules`, and `.github/copilot-instructions.md` are
+symlinks to it, and `.claude/skills` symlinks to `.agents/skills/`
 ([ADR-0002](docs/adr/0002-agent-portable-instruction-surface.md),
 [ADR-0029](docs/adr/0029-acmm-conformance-via-canonical-aliases.md)). Edit
 only the canonical paths; keep content tool-agnostic.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) is the separate public working agreement
+and contributor guide, not an instruction alias
+([ADR-0097](docs/adr/0097-give-contributors-their-own-guide.md)).
 
 ## Skills (follow these for common tasks)
 
@@ -28,7 +31,8 @@ Start from .agents/skills/TEMPLATE/SKILL.md. -->
   fleet-management prerequisites)** →
   [.agents/skills/frostyard-acmm-conformance/SKILL.md](.agents/skills/frostyard-acmm-conformance/SKILL.md)
   — canonical aliases per
-  [ADR-0029](docs/adr/0029-acmm-conformance-via-canonical-aliases.md), real
+  [ADR-0029](docs/adr/0029-acmm-conformance-via-canonical-aliases.md) as
+  amended by [ADR-0097](docs/adr/0097-give-contributors-their-own-guide.md), real
   trees for directory criteria, docs-integrity gate.
 - **Publishing a repository's `.deb` packages to repository.frostyard.org
   (register a producer, attest, `publish-deb` dispatch, component and
@@ -118,13 +122,15 @@ Start from .agents/skills/TEMPLATE/SKILL.md. -->
 - The org **squash-merges PRs**: branch every PR off `main`, never stack a
   branch on another PR's branch — after the base squash-merges, the stacked
   PR conflicts and needs `git rebase --onto origin/main <old-base-tip>`.
-- Current org-wide work is sequenced in
-  [docs/plans/0001-docs-shape-rollout.md](docs/plans/0001-docs-shape-rollout.md);
-  update it as phases land.
+- The [docs and skills rollout](docs/plans/0001-docs-shape-rollout.md)
+  closed on 2026-11-13. It is a historical record, not a work queue.
 - Every PR declares its risk tier (highest applicable, never lower) in the
   PR template's Risk tier section; reviews apply
   [docs/specs/pr-review-rubric.md](docs/specs/pr-review-rubric.md)
-  ([ADR-0019](docs/adr/0019-governance-as-code-and-risk-tiers.md)).
+  ([ADR-0019](docs/adr/0019-governance-as-code-and-risk-tiers.md)). For
+  outside contributions, maintainers handle the tier, labels and internal
+  records; do not require them from the contributor at intake. Keep the
+  required tier declaration and checks before merge.
 - Every frostyard code repository carries the
   [repository baseline](docs/specs/repository-baseline.md) (rows `B1` to
   `B20`: instruction surface, corrections inbox, docs shape, make gate,
@@ -291,9 +297,11 @@ removed. -->
   L1. A text that says a PR "gets `risk:high`" also covers the PR that
   adds the first list: with no list at the base SHA the workflow adds no
   label (risk-paths spec rule E), so the author adds it by hand.
-- Conformance alias symlinks are listed in
-  [ADR-0029](docs/adr/0029-acmm-conformance-via-canonical-aliases.md) —
-  edit their canonical targets, never the aliases.
+- Core's conformance alias symlinks are listed in
+  [ADR-0029](docs/adr/0029-acmm-conformance-via-canonical-aliases.md) as
+  amended by [ADR-0097](docs/adr/0097-give-contributors-their-own-guide.md).
+  Edit the canonical targets, not the retained aliases. Edit the separate
+  contributor guide at `CONTRIBUTING.md`.
 - A rule about a workflow's `concurrency` says which runs it covers. A
   top-level `group` reads only values known when the run starts, so the rule
   promises nothing about a job skipped later, and it narrows each earlier

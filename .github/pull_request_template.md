@@ -11,9 +11,10 @@ closes. -->
 <!-- Declare the highest applicable tier — never lower (ADR-0019).
 Docs/skills/templates-only changes in this repo are tier 1. Scale
 harmonization is tracked in core#13; cite a tier, don't invent a scale.
-A `risk:high` label (risk-path match, ADR-0068) means the highest tier. -->
+A `risk:high` label (risk-path match, ADR-0068) means the highest tier.
+Outside contributors: leave this section for the maintainers. -->
 
-Risk tier: 1 — <!-- justification -->
+Risk tier: <!-- Maintainer: enter the highest applicable tier and why. -->
 
 ## Docs housekeeping
 
@@ -27,8 +28,9 @@ Risk tier: 1 — <!-- justification -->
       narration of who asked, who was consulted, or the author's process;
       that goes here, in this description
       ([ADR-0051](../docs/adr/0051-adrs-state-facts-not-process.md))
-- [ ] Conformance aliases (ADR-0029) untouched — canonical targets edited
-      instead
+- [ ] Retained conformance aliases untouched — canonical targets edited
+      instead. Any alias-set change has an explicit ADR amendment (for
+      example [ADR-0097](../docs/adr/0097-give-contributors-their-own-guide.md)).
 
 ## Verification
 

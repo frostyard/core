@@ -10,8 +10,12 @@ Executable contracts:
 ## Overview
 
 Core maintains reusable, task-specific procedures in `.agents/skills/`.
-Contributors discover the applicable procedure through `AGENTS.md`, read its
+Agents discover the applicable procedure through `AGENTS.md`, read its
 canonical `SKILL.md`, and apply it from the repository where the task belongs.
+People contributing to core start with [CONTRIBUTING.md](../../CONTRIBUTING.md).
+The [contributor-guide decision](../adr/0097-give-contributors-their-own-guide.md) changes the conformance
+guidance, not consumer root files or local decisions. A synced skill is not
+evidence that a repository has adopted the guide.
 
 ```text
 AGENTS.md -> canonical core SKILL.md -> consumer sync (when configured)
@@ -147,8 +151,9 @@ vendored skill. Each `SKILL.md` opens with an attribution and a
 - `golang-documentation` and its references: the `docs/` shape of
   `frostyard-repo-docs`
   ([ADR-0025](../adr/0025-consolidate-repository-docs-into-docs.md));
-  `CONTRIBUTING.md` stays a symlink to `AGENTS.md`
-  ([ADR-0029](../adr/0029-acmm-conformance-via-canonical-aliases.md)); no
+  protect existing paths until the repository adopts the
+  [contributor-guide decision](../adr/0097-give-contributors-their-own-guide.md); after adoption,
+  `CONTRIBUTING.md` is the separate public guide, not an agent alias. No
   `CHANGELOG.md` (GoReleaser groups) and no `llms.txt` without approval;
   install docs name the APT repository
   ([ADR-0055](../adr/0055-publish-debian-packages-through-the-apt-publisher.md)).

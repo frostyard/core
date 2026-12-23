@@ -29,10 +29,12 @@ names what the decision binds in core and where it lives here.
   its `TEMPLATE.md`.
 - [ADR-0029 — ACMM conformance via canonical aliases](adr/0029-acmm-conformance-via-canonical-aliases.md)
   — the alias symlinks `CLAUDE.md`, `GEMINI.md`, `.cursorrules`,
-  `CONTRIBUTING.md`, `.github/copilot-instructions.md`,
-  `docs/quality.md`, `docs/metrics.md`, `docs/review-rubric.md` and
-  `tests/e2e/scaffold-tests`, and the `.claude/skills` alias, all point at
-  canonical targets.
+  `.github/copilot-instructions.md`, `docs/quality.md`, `docs/metrics.md`,
+  `docs/review-rubric.md` and `tests/e2e/scaffold-tests`, and the
+  `.claude/skills` alias, all point at canonical targets.
+- [ADR-0097 — Give contributors their own guide](adr/0097-give-contributors-their-own-guide.md)
+  — core's [CONTRIBUTING.md](../CONTRIBUTING.md) is a regular file, not an
+  alias. Other repositories adopt the split in their own PRs.
 - [ADR-0040 — Publish the repository settings contract](adr/0040-publish-the-repository-settings-contract.md)
   — [SECURITY.md](../SECURITY.md) states the support policy, and private
   vulnerability reporting is on; core publishes the settings contract under
