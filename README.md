@@ -40,13 +40,15 @@ npm ci
 make ci        # what CI runs
 ```
 
-Edit canonical paths only, start each branch from `main`, and declare the
-risk tier in the pull request; [AGENTS.md](AGENTS.md) has the rules.
+Edit canonical paths only and start each branch from `main`. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for what to include in a pull request.
+Maintainers and agents follow [AGENTS.md](AGENTS.md) to declare the risk tier.
 The aliases are symlinks: on Windows, clone with `core.symlinks=true`.
 
 ## Where to go next
 
-- [AGENTS.md](AGENTS.md): the rules for agents and contributors.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to contribute and who decides what ships.
+- [AGENTS.md](AGENTS.md): the canonical instructions for agents.
 - [docs/README.md](docs/README.md): the index of decisions, designs, specs
   and plans.
 - [SECURITY.md](SECURITY.md): report a vulnerability privately.

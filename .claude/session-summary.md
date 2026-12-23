@@ -3,9 +3,9 @@
 Ephemeral session state — agents replace the block below at session end
 (session state lives in `.claude/`,
 [ADR-0025](../docs/adr/0025-consolidate-repository-docs-into-docs.md)).
-The canonical org-work state is
-[docs/plans/0001-docs-shape-rollout.md](../docs/plans/0001-docs-shape-rollout.md);
-durable learnings go to [.memory/](../.memory/README.md), never here.
+The [docs and skills rollout](../docs/plans/0001-docs-shape-rollout.md)
+closed on 2026-11-13. It is a historical record.
+Durable learnings go to [.memory/](../.memory/README.md), never here.
 
 ## Current state
 

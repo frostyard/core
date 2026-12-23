@@ -93,3 +93,4 @@ Rules:
   [ADR-0021](0021-sha-pinned-actions-and-least-privilege-ci.md),
   [ADR-0025](0025-consolidate-repository-docs-into-docs.md),
   [ADR-0026](0026-distribute-core-skills-via-sync-prs.md)
+- Amended in part by: [ADR-0097](0097-give-contributors-their-own-guide.md)

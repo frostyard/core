@@ -47,7 +47,7 @@ which baseline rows do not apply here.
 - [0026 — Distribute core agent skills to repos via sync PRs from core](adr/0026-distribute-core-skills-via-sync-prs.md)
 - [0027 — Retire fisherman; firn is the frostyard bootc installer](adr/0027-retire-fisherman-superseded-by-firn.md)
 - [0028 — Retire snosi-install; firn is the frostyard A/B installer](adr/0028-retire-snosi-install-superseded-by-firn.md)
-- [0029 — ACMM conformance via canonical aliases](adr/0029-acmm-conformance-via-canonical-aliases.md)
+- [0029 — ACMM conformance via canonical aliases](adr/0029-acmm-conformance-via-canonical-aliases.md) *(amended in part by [0097](adr/0097-give-contributors-their-own-guide.md))*
 - [0030 — Shipped systemd units never use RequiredBy= enablement](adr/0030-no-requiredby-enablement-in-shipped-units.md)
 - [0031 — Retire Dakota's secure bootc installer; firn owns the path](adr/0031-retire-dakota-secure-bootc-installer.md)
 - [0032 — Treat incremental sysext indexes as exhaustive](adr/0032-incremental-sysext-indexes-are-exhaustive.md)
@@ -115,6 +115,7 @@ which baseline rows do not apply here.
 - [0094 — Recognize released product-owned guides](adr/0094-recognize-released-product-owned-guides.md)
 - [0095 — Recognize static matrix splits in CI](adr/0095-recognize-static-matrix-splits-in-ci.md)
 - [0096 — Keep runs that fail the publishing test out of the group](adr/0096-keep-runs-that-fail-the-publishing-test-out-of-the-group.md)
+- [0097 — Give contributors their own guide](adr/0097-give-contributors-their-own-guide.md)
 
 ### Design
 
