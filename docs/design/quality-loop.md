@@ -150,7 +150,7 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
     that a test cannot catch (for example, a judgment or a recurring lesson
     across repositories). When a blocker warrants a record, add it in the
     same PR: `evidence` names the PR and review, and `promoted_to` names
-    the rule ([ADR-0098](../adr/0098-let-tests-serve-as-correction-records.md)).
+    the rule, or stays empty for a wording fix without one ([ADR-0098](../adr/0098-let-tests-serve-as-correction-records.md)).
   - **Lessons live in the repository.** A lesson about one repository goes
     into that repository by PR — a test, an `AGENTS.md` rule, or a
     corrections record — so other agents, other tools, and humans see it.

@@ -38,16 +38,15 @@ for a fix that only corrects wording in a document:
   both a guard and a record.
 - Its Consequences say that a reviewer checks the test or `AGENTS.md` rule in
   the diff. For a wording fix, the reviewer checks the corrected wording.
+- Its Decision gives a record for a blocker a rule as its promotion target. A
+  record for a wording fix without a rule leaves `promoted_to` empty.
 
-A blocker that warrants a correction record still adds its `AGENTS.md` rule in
-the same pull request, and the record names that rule in `promoted_to`, also
-when the fix only corrects wording. The rest of ADR-0098 stands.
+The rest of ADR-0098 stands.
 
 ## Consequences
 
 Agent instructions do not gain a rule for each corrected sentence. A later
-edit can bring the same wrong wording back. Where no existing check covers
-that wording, only review can catch it.
+edit can bring the same wrong wording back without a failing check.
 
 ## Alternatives considered
 

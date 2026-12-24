@@ -314,7 +314,7 @@ removed. -->
   only for a lesson worth keeping that a test cannot catch
   ([ADR-0098](docs/adr/0098-let-tests-serve-as-correction-records.md)); for a blocker,
   add it in the fixing PR. Name the PR and review in `evidence` and the
-  rule in `promoted_to`.
+  rule in `promoted_to` (empty for a wording fix without a rule).
 - Each correction record goes in 1 file under `.memory/corrections/`
   (five-field schema, canonical form, [ADR-0018](docs/adr/0018-org-wide-agent-instruction-and-knowledge-surfaces.md),
   [ADR-0081](docs/adr/0081-store-each-correction-in-a-file-of-its-own.md);
