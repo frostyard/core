@@ -308,11 +308,13 @@ removed. -->
   guarantee that needs the newest run to publish.
 - A fix for a blocking review point adds a guard in the same PR: prefer
   a test that fails without the fix, or add an `AGENTS.md` rule when no
-  test can catch it. The test is the record. Write a correction record
+  test can catch it. A fix that only corrects wording in a document needs
+  no guard ([ADR-0099](docs/adr/0099-accept-corrected-wording-without-a-guard.md)).
+  The test is the record. Write a correction record
   only for a lesson worth keeping that a test cannot catch
   ([ADR-0098](docs/adr/0098-let-tests-serve-as-correction-records.md)); for a blocker,
   add it in the fixing PR. Name the PR and review in `evidence` and the
-  rule in `promoted_to`.
+  rule in `promoted_to` (empty for a wording fix without a rule).
 - Each correction record goes in 1 file under `.memory/corrections/`
   (five-field schema, canonical form, [ADR-0018](docs/adr/0018-org-wide-agent-instruction-and-knowledge-surfaces.md),
   [ADR-0081](docs/adr/0081-store-each-correction-in-a-file-of-its-own.md);

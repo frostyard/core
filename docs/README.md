@@ -116,7 +116,8 @@ which baseline rows do not apply here.
 - [0095 — Recognize static matrix splits in CI](adr/0095-recognize-static-matrix-splits-in-ci.md)
 - [0096 — Keep runs that fail the publishing test out of the group](adr/0096-keep-runs-that-fail-the-publishing-test-out-of-the-group.md)
 - [0097 — Give contributors their own guide](adr/0097-give-contributors-their-own-guide.md)
-- [0098 — Let tests serve as correction records](adr/0098-let-tests-serve-as-correction-records.md)
+- [0098 — Let tests serve as correction records](adr/0098-let-tests-serve-as-correction-records.md) *(amended in part by [0099](adr/0099-accept-corrected-wording-without-a-guard.md))*
+- [0099 — Accept corrected wording without a guard](adr/0099-accept-corrected-wording-without-a-guard.md)
 
 ### Design
 
