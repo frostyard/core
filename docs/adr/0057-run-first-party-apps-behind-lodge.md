@@ -1,6 +1,6 @@
 # 0057 — Run frostyard's first-party apps behind lodge
 
-- **Status:** Accepted (2026-10-23)
+- **Status:** Superseded by [ADR-0100](0100-retire-the-suite-hub-and-keep-standalone-frostmail.md)
 - **Date:** 2026-10-18
 
 ## Context

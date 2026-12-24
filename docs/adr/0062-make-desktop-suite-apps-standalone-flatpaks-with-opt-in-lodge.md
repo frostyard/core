@@ -261,3 +261,4 @@ it:
 - Porter:
   [ADR-0003](https://github.com/frostyard/porter/blob/main/docs/adr/0003-porter-is-a-lodge-app-that-owns-no-data.md),
   [ADR-0005](https://github.com/frostyard/porter/blob/main/docs/adr/0005-memory-and-routines-live-in-the-vault.md)
+- Amended in part by: [ADR-0100](0100-retire-the-suite-hub-and-keep-standalone-frostmail.md)

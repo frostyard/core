@@ -27,7 +27,7 @@ We prefer user-space delivery mechanisms where possible. We put packages in the 
 - We prefer systemd-sysext for daemons and system services.
 - We use systemd-sysext for GUI tools only where a Flatpak isn't possible or available.
 
-[ADR-0058](https://github.com/frostyard/core/blob/main/docs/adr/0058-ship-suite-desktop-apps-as-flatpaks-and-services-as-sysexts.md) applies this tenet to the suite: Flatpaks for the desktop apps, sysexts for the services.
+Frostmail ships as a standalone Linux Flatpak ([ADR-0100](adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md)). The former suite server track does not set policy for new apps or services.
 
 ## Trust what we ship
 
@@ -52,11 +52,11 @@ We strive to keep the OS images as stable as possible; we use them for our own d
 
 - Experiments ship in user-space layers (brew, Flatpak, sysext), so they can't destabilize the base image. That boundary is what lets them move fast.
 - We experiment, measure success, and retire or promote experiments. An incubating repository has exit criteria and a decision date ([Plan 0002](https://github.com/frostyard/core/blob/main/docs/plans/0002-org-portfolio-roadmap.md)).
-- A retirement names its successor, as [ADR-0027](https://github.com/frostyard/core/blob/main/docs/adr/0027-retire-fisherman-superseded-by-firn.md), [ADR-0028](https://github.com/frostyard/core/blob/main/docs/adr/0028-retire-snosi-install-superseded-by-firn.md), and [ADR-0031](https://github.com/frostyard/core/blob/main/docs/adr/0031-retire-dakota-secure-bootc-installer.md) did.
+- A retirement says whether there is a successor. When there is one, name it, as [ADR-0027](https://github.com/frostyard/core/blob/main/docs/adr/0027-retire-fisherman-superseded-by-firn.md), [ADR-0028](https://github.com/frostyard/core/blob/main/docs/adr/0028-retire-snosi-install-superseded-by-firn.md), and [ADR-0031](https://github.com/frostyard/core/blob/main/docs/adr/0031-retire-dakota-secure-bootc-installer.md) did.
 
 ## Users keep their data
 
-The software we build keeps users' data in their own hands. We prefer plain, open formats (frostnotes keeps notes as plain markdown) and self-hosted services. First-party apps run behind lodge on the user's own tailnet ([ADR-0057](https://github.com/frostyard/core/blob/main/docs/adr/0057-run-first-party-apps-behind-lodge.md)).
+The software we build keeps users' data in their own hands. We prefer plain, open formats (Frostnotes keeps notes as Markdown) and services users can host themselves when a service is needed. A first-party app does not have to use a shared hub ([ADR-0100](adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md)).
 
 ## If we ship it, we document it
 

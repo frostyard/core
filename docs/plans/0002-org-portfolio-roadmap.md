@@ -11,9 +11,8 @@ and its weekly conformance sweep replace Phase 2's adoption measure; no
 portfolio map or quarterly review replaces Phases 1 and 4. The Dev release
 concurrency item is done: chairlift#208 and pilothouse#197 merged on
 2026-08-13 ([Plan 0004](0004-dev-release-concurrency-rollout.md)).
-The lifecycle states below stay in use:
-[Incubating repositories](#incubating-repositories) lists the repositories
-in that state.
+The lifecycle states below stay in use. The
+[incubation pilot](#incubating-repositories) is closed.
 
 This plan turns core from a shared-material repository into the visible
 planning surface for Frostyard's repository portfolio. It establishes a
@@ -119,8 +118,9 @@ must distinguish inactivity from an intentional maintenance posture.
 
 ## Incubating repositories
 
-Each repository below is Incubating. On its decision date it is promoted
-to another lifecycle state or retired, by its exit criteria.
+**No open incubations in this plan.** [ADR-0100](../adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md)
+ends the pilot and retires both repositories. The table and exit criteria
+below record the original plan, not work to complete.
 
 | Repository | Capability | Decision date |
 | --- | --- | --- |

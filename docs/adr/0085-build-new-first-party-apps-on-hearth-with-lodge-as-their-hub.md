@@ -1,6 +1,6 @@
 # 0085 — Build new first-party apps on hearth, with lodge as their hub
 
-- **Status:** Accepted (2026-11-15)
+- **Status:** Superseded by [ADR-0100](0100-retire-the-suite-hub-and-keep-standalone-frostmail.md)
 - **Date:** 2026-11-15
 
 ## Context

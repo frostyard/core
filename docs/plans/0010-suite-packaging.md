@@ -1,5 +1,13 @@
 # Plan: Suite packaging — Flatpaks and sysexts
 
+**Status: Historical rollout.** [ADR-0100](../adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md)
+ends the two-track suite plan. The phases, open items, and inventory below
+record the original rollout; they do not authorize new work. For ongoing
+Frostmail delivery, use the
+[standalone Flatpak release skill](../../.agents/skills/frostyard-suite-app-release/SKILL.md).
+The existing Frostnotes delivery and its sync hub stay unchanged until
+verified vault cutover; the old host move is not a prerequisite.
+
 This plan ships frostyard's suite as
 [ADR-0058](../adr/0058-ship-suite-desktop-apps-as-flatpaks-and-services-as-sysexts.md)
 decides, as

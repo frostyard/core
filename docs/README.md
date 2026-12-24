@@ -75,13 +75,13 @@ which baseline rows do not apply here.
 - [0054 — Remove four-known-users gates from suite migration](adr/0054-remove-four-known-users-gates-from-suite-migration.md) *(superseded by 0055)*
 - [0055 — Publish Debian packages through the apt-publisher single writer](adr/0055-publish-debian-packages-through-the-apt-publisher.md)
 - [0056 — The APT publisher triggers image rebuilds after packages are live](adr/0056-rebuild-images-after-apt-publication.md)
-- [0057 — Run frostyard's first-party apps behind lodge](adr/0057-run-first-party-apps-behind-lodge.md)
-- [0058 — Ship the suite's desktop apps as Flatpaks and its services as sysexts](adr/0058-ship-suite-desktop-apps-as-flatpaks-and-services-as-sysexts.md)
+- [0057 — Run frostyard's first-party apps behind lodge](adr/0057-run-first-party-apps-behind-lodge.md) *(superseded by [0100](adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md))*
+- [0058 — Ship the suite's desktop apps as Flatpaks and its services as sysexts](adr/0058-ship-suite-desktop-apps-as-flatpaks-and-services-as-sysexts.md) *(amended in part by [0100](adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md))*
 - [0059 — Publish image-only packages in a separate APT component](adr/0059-publish-image-only-packages-in-a-separate-apt-component.md)
 - [0060 — Publish omarchy-apps through the apt-publisher](adr/0060-publish-omarchy-apps-through-the-apt-publisher.md)
 - [0061 — Add the image APT component on the first publication run](adr/0061-add-the-image-apt-component-on-the-first-publication-run.md)
-- [0062 — Make each desktop suite app a standalone Flatpak, with lodge as an opt-in mode](adr/0062-make-desktop-suite-apps-standalone-flatpaks-with-opt-in-lodge.md)
-- [0063 — Uphold notesd's service as well as its socket](adr/0063-uphold-notesds-service-as-well-as-its-socket.md)
+- [0062 — Make each desktop suite app a standalone Flatpak, with lodge as an opt-in mode](adr/0062-make-desktop-suite-apps-standalone-flatpaks-with-opt-in-lodge.md) *(amended in part by [0100](adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md))*
+- [0063 — Uphold notesd's service as well as its socket](adr/0063-uphold-notesds-service-as-well-as-its-socket.md) *(in force until the vault cutover in [0100](adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md))*
 - [0064 — Retire Snowcat](adr/0064-retire-snowcat.md)
 - [0065 — Let a suite daemon end with the last window when the Background portal is refused](adr/0065-let-a-suite-daemon-end-with-the-last-window-when-the-portal-is-refused.md)
 - [0066 — Build only the omarchy-apps packages that Snosi uses](adr/0066-build-only-the-omarchy-apps-packages-that-snosi-uses.md)
@@ -103,7 +103,7 @@ which baseline rows do not apply here.
 - [0082 — Verify the build provenance of omarchy-apps](adr/0082-verify-the-build-provenance-of-omarchy-apps.md)
 - [0083 — Run the CI gate locally as `make ci`](adr/0083-run-the-ci-gate-locally-as-make-ci.md)
 - [0084 — Accept a tool's own site or a frostyard.org guide as its docs home](adr/0084-accept-a-tools-own-site-or-a-frostyard-org-guide-as-its-docs-home.md)
-- [0085 — Build new first-party apps on hearth, with lodge as their hub](adr/0085-build-new-first-party-apps-on-hearth-with-lodge-as-their-hub.md)
+- [0085 — Build new first-party apps on hearth, with lodge as their hub](adr/0085-build-new-first-party-apps-on-hearth-with-lodge-as-their-hub.md) *(superseded by [0100](adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md))*
 - [0086 — Let each PR triage caller grant the triage token](adr/0086-let-each-pr-triage-caller-grant-the-triage-token.md)
 - [0087 — Start PR triage by dispatch for bot pull requests](adr/0087-start-pr-triage-by-dispatch-for-bot-pull-requests.md)
 - [0088 — Read the action pin in workflow tests, never hard-code it](adr/0088-read-the-action-pin-in-workflow-tests-never-hard-code-it.md)
@@ -118,6 +118,7 @@ which baseline rows do not apply here.
 - [0097 — Give contributors their own guide](adr/0097-give-contributors-their-own-guide.md)
 - [0098 — Let tests serve as correction records](adr/0098-let-tests-serve-as-correction-records.md) *(amended in part by [0099](adr/0099-accept-corrected-wording-without-a-guard.md))*
 - [0099 — Accept corrected wording without a guard](adr/0099-accept-corrected-wording-without-a-guard.md)
+- [0100 — Retire the suite hub and keep standalone Frostmail](adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md)
 
 ### Design
 
@@ -158,7 +159,7 @@ which baseline rows do not apply here.
 - [Support suites in Repogen](plans/0007-support-suites-in-repogen.md) *(superseded by Plan 0009)*
 - [Post-NBC bootc-only transition (Snosi/Firn)](plans/0008-post-nbc-bootc-only-transition.md)
 - [Debian publication through apt-publisher](plans/0009-debian-publication-through-apt-publisher.md)
-- [Suite packaging: Flatpaks and sysexts](plans/0010-suite-packaging.md)
+- [Suite packaging: Flatpaks and sysexts](plans/0010-suite-packaging.md) *(historical rollout)*
 
 ## Conventions
 

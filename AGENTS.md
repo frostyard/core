@@ -96,12 +96,11 @@ Start from .agents/skills/TEMPLATE/SKILL.md. -->
   ([ADR-0068](docs/adr/0068-label-pull-requests-that-touch-high-risk-paths.md),
   [ADR-0078](docs/adr/0078-sort-pull-requests-by-levels-l1-to-l4.md),
   [risk-paths spec](docs/specs/risk-paths.md)).
-- **Releasing a suite app (frostnotes, frostmail, lodge, porter):
-  Flatpak candidate, clean-desktop gate, promotion and listing;
-  the daemon's attested `.deb` and its snosi sysext** →
+- **Releasing Frostmail's standalone Linux Flatpak: candidate,
+  clean-desktop gate, promotion and listing; existing Frostnotes delivery
+  only until vault cutover** →
   [.agents/skills/frostyard-suite-app-release/SKILL.md](.agents/skills/frostyard-suite-app-release/SKILL.md)
-  ([ADR-0058](docs/adr/0058-ship-suite-desktop-apps-as-flatpaks-and-services-as-sysexts.md),
-  [ADR-0062](docs/adr/0062-make-desktop-suite-apps-standalone-flatpaks-with-opt-in-lodge.md)).
+  ([ADR-0100](docs/adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md)).
 - **Writing, accepting, amending or superseding an ADR (core or
   repository-local)** →
   [.agents/skills/frostyard-write-adr/SKILL.md](.agents/skills/frostyard-write-adr/SKILL.md)

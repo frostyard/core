@@ -303,3 +303,4 @@ packages.
 - Supersedes in part: frostmail
   [ADR-0013](https://github.com/frostyard/frostmail/blob/main/docs/adr/0013-app-as-a-local-flatpak.md)
   (the release build and install of the app)
+- Amended in part by: [ADR-0100](0100-retire-the-suite-hub-and-keep-standalone-frostmail.md)
