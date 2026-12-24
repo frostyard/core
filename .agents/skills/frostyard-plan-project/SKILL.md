@@ -110,10 +110,10 @@ evidence; and the whole-plan verification passed.
 
 9. **Whole-plan verification.** When every task is done, the lead runs a
    cross-review of the whole set against the approved revision and every
-   task's acceptance lines (`~/.pi/agent/skills/cross-review/SKILL.md`:
-   reviewer by the coders' model family, 1 review and at most 3
-   re-reviews), then records it with `plan verify`, one entry per task. A
-   failed task returns to ready for a repair task; a pass closes the plan.
+   task's acceptance lines. Choose a reviewer from a different model family
+   than the coders'. Run 1 review and at most 3 re-reviews, then record the
+   result with `plan verify`, one entry per task. A failed task returns to
+   ready for a repair task; a pass closes the plan.
 
 ## Pitfalls
 
