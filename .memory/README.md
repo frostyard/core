@@ -58,7 +58,9 @@ each add a record add 2 different files, so they do not conflict.
 - Never record credentials or non-public vulnerability details.
 - A blocking review fix adds a guard in the same PR: a test that fails
   without the fix (preferred), or an `AGENTS.md` rule when no test can catch
-  it. The test is the record. Write a correction record only for a lesson
+  it. A fix that only corrects wording in a document needs no guard
+  ([ADR-0099](../docs/adr/0099-accept-corrected-wording-without-a-guard.md)).
+  The test is the record. Write a correction record only for a lesson
   worth keeping that a test cannot catch. If a blocker warrants a record,
   add it in the fixing PR and name the PR and review in `evidence`
   ([quality loop](../docs/design/quality-loop.md), Learn station;

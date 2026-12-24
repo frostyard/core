@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-24
 - **Amends in part:** [ADR-0081](0081-store-each-correction-in-a-file-of-its-own.md)
+- **Amended in part by:** [ADR-0099](0099-accept-corrected-wording-without-a-guard.md)
 
 ## Context
 

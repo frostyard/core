@@ -142,7 +142,10 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
   - **Blocker to guard.** When a review (cross-review, owner review, or a
     human) finds a blocking point, the PR that fixes it also adds a guard in
     the same PR: a targeted test that fails without the fix (preferred), or
-    an `AGENTS.md` rule when no test can catch it. The test is the record.
+    an `AGENTS.md` rule when no test can catch it. A fix that only corrects
+    wording in a document needs no guard
+    ([ADR-0099](../adr/0099-accept-corrected-wording-without-a-guard.md)).
+    The test is the record.
     Add a file under `.memory/corrections/` only for a lesson worth keeping
     that a test cannot catch (for example, a judgment or a recurring lesson
     across repositories). When a blocker warrants a record, add it in the

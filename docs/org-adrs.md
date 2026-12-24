@@ -19,6 +19,8 @@ names what the decision binds in core and where it lives here.
   [ADR-0098](adr/0098-let-tests-serve-as-correction-records.md) keeps the
   same-PR guard for blocking review fixes and reserves correction files for
   lessons worth keeping that a test cannot catch. Row B2 does not change.
+  [ADR-0099](adr/0099-accept-corrected-wording-without-a-guard.md) lifts the guard for a
+  fix that only corrects wording in a document.
 - [ADR-0019 — Repository governance as machine-readable policy with risk tiers](adr/0019-governance-as-code-and-risk-tiers.md)
   — every PR declares a risk tier in
   [.github/pull_request_template.md](../.github/pull_request_template.md).
