@@ -306,8 +306,15 @@ removed. -->
   top-level `group` reads only values known when the run starts, so the rule
   promises nothing about a job skipped later, and it narrows each earlier
   guarantee that needs the newest run to publish.
-- Corrections go to 1 file under `.memory/corrections/` (five-field
-  schema, canonical form, [ADR-0018](docs/adr/0018-org-wide-agent-instruction-and-knowledge-surfaces.md),
+- A fix for a blocking review point adds a guard in the same PR: prefer
+  a test that fails without the fix, or add an `AGENTS.md` rule when no
+  test can catch it. The test is the record. Write a correction record
+  only for a lesson worth keeping that a test cannot catch
+  ([ADR-0098](docs/adr/0098-let-tests-serve-as-correction-records.md)); for a blocker,
+  add it in the fixing PR. Name the PR and review in `evidence` and the
+  rule in `promoted_to`.
+- Each correction record goes in 1 file under `.memory/corrections/`
+  (five-field schema, canonical form, [ADR-0018](docs/adr/0018-org-wide-agent-instruction-and-knowledge-surfaces.md),
   [ADR-0081](docs/adr/0081-store-each-correction-in-a-file-of-its-own.md);
   `scripts/new-correction.mjs` writes one). Promote into this file, docs,
   or skills — never duplicate without setting `promoted_to`.

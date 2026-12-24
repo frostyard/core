@@ -142,10 +142,12 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
   - **Blocker to guard.** When a review (cross-review, owner review, or a
     human) finds a blocking point, the PR that fixes it also adds a guard in
     the same PR: a targeted test that fails without the fix (preferred), or
-    an `AGENTS.md` rule when no test can catch it. The same PR adds 1
-    record file under `.memory/corrections/`
-    (`<date>-pr-<N>-<words>.json`). `evidence` names the PR and the
-    review, and `promoted_to` names the test or the rule.
+    an `AGENTS.md` rule when no test can catch it. The test is the record.
+    Add a file under `.memory/corrections/` only for a lesson worth keeping
+    that a test cannot catch (for example, a judgment or a recurring lesson
+    across repositories). When a blocker warrants a record, add it in the
+    same PR: `evidence` names the PR and review, and `promoted_to` names
+    the rule ([ADR-0098](../adr/0098-let-tests-serve-as-correction-records.md)).
   - **Lessons live in the repository.** A lesson about one repository goes
     into that repository by PR — a test, an `AGENTS.md` rule, or a
     corrections record — so other agents, other tools, and humans see it.
