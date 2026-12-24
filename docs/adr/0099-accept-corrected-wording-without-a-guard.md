@@ -17,6 +17,11 @@ each review.
 A fix that only corrects wording in a document needs no guard. The corrected
 wording is enough.
 
+Here, wording means any text in a document, including an instruction or a
+command that people or agents follow. This is wider than "Wording only" in
+[CONTRIBUTING.md](../../CONTRIBUTING.md), which sets the review that a change
+needs. That table does not change.
+
 A false or wrong statement in a document still blocks. A fix in code, a
 script, a workflow or a setting still adds its guard in the same pull request,
 also when the pull request changes documents too.
@@ -34,13 +39,15 @@ for a fix that only corrects wording in a document:
 - Its Consequences say that a reviewer checks the test or `AGENTS.md` rule in
   the diff. For a wording fix, the reviewer checks the corrected wording.
 
-A blocker that warrants a correction record still needs its rule, which the
-record names. The rest of ADR-0098 stands.
+A blocker that warrants a correction record still adds its `AGENTS.md` rule in
+the same pull request, and the record names that rule in `promoted_to`, also
+when the fix only corrects wording. The rest of ADR-0098 stands.
 
 ## Consequences
 
 Agent instructions do not gain a rule for each corrected sentence. A later
-edit can bring the same wrong wording back, and only review can catch it.
+edit can bring the same wrong wording back. Where no existing check covers
+that wording, only review can catch it.
 
 ## Alternatives considered
 
