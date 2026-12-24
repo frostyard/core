@@ -16,6 +16,9 @@ names what the decision binds in core and where it lives here.
   [.memory/](../.memory/README.md): 1 file for each record in
   `.memory/corrections/`, in the form that
   [ADR-0081](adr/0081-store-each-correction-in-a-file-of-its-own.md) sets.
+  [ADR-0098](adr/0098-let-tests-serve-as-correction-records.md) keeps the
+  same-PR guard for blocking review fixes and reserves correction files for
+  lessons worth keeping that a test cannot catch. Row B2 does not change.
 - [ADR-0019 — Repository governance as machine-readable policy with risk tiers](adr/0019-governance-as-code-and-risk-tiers.md)
   — every PR declares a risk tier in
   [.github/pull_request_template.md](../.github/pull_request_template.md).

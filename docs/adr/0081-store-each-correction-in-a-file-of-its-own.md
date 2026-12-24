@@ -236,5 +236,6 @@ line to it ([design: quality loop](../design/quality-loop.md)).
   [ADR-0033](0033-link-maintenance-in-immutable-adrs.md),
   [ADR-0068](0068-label-pull-requests-that-touch-high-risk-paths.md),
   [ADR-0077](0077-bind-ready-for-human-to-the-head-commit.md)
+- Amended in part by: [ADR-0098](0098-let-tests-serve-as-correction-records.md)
 - Related: [ADR-0029](0029-acmm-conformance-via-canonical-aliases.md)
   (its context names the file; the ACMM criterion needs only `.memory/`)

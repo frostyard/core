@@ -46,21 +46,23 @@ each add a record add 2 different files, so they do not conflict.
   repository with no records. No subfolder, no symbolic link.
 - `promoted_to` names the path where the correction became a check or a
   rule.
-  - When the pull request that adds the record also adds its guard (a
-    targeted test that fails without the fix, or an
-    [AGENTS.md](../AGENTS.md) rule when no test can catch it; the
-    [quality loop](../docs/design/quality-loop.md) blocker-to-guard rule),
-    set `promoted_to` to that path when you make the record
-    (`scripts/new-correction.mjs --promoted-to PATH`). The example above
-    does this.
+  - When the pull request that adds the record also adds its
+    [AGENTS.md](../AGENTS.md) guard, set `promoted_to` to that path when
+    you make the record (`scripts/new-correction.mjs --promoted-to PATH`).
+    The example above shows how an existing record can name a test.
   - Otherwise it starts `""`. When the correction graduates into
     [AGENTS.md](../AGENTS.md), a doc under [docs/](../docs/README.md), or a
     skill, set it once to that path. Promotion is the only sanctioned
     duplication — the `frostyard-repo-docs` maintenance pass drains this
     inbox.
 - Never record credentials or non-public vulnerability details.
-- A blocking review point adds a record in the PR that fixes it
-  ([quality loop](../docs/design/quality-loop.md), Learn station).
+- A blocking review fix adds a guard in the same PR: a test that fails
+  without the fix (preferred), or an `AGENTS.md` rule when no test can catch
+  it. The test is the record. Write a correction record only for a lesson
+  worth keeping that a test cannot catch. If a blocker warrants a record,
+  add it in the fixing PR and name the PR and review in `evidence`
+  ([quality loop](../docs/design/quality-loop.md), Learn station;
+  [ADR-0098](../docs/adr/0098-let-tests-serve-as-correction-records.md)).
 
 ## The retired single file
 

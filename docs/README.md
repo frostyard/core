@@ -99,7 +99,7 @@ which baseline rows do not apply here.
 - [0078 — Sort pull requests by levels L1 to L4](adr/0078-sort-pull-requests-by-levels-l1-to-l4.md)
 - [0079 — Exempt the homelab inventory wiki from the README spec](adr/0079-exempt-the-homelab-inventory-wiki-from-the-readme-spec.md)
 - [0080 — Document the snosi images on frostyard.org](adr/0080-document-the-snosi-images-on-frostyard-org.md)
-- [0081 — Store each correction in a file of its own](adr/0081-store-each-correction-in-a-file-of-its-own.md)
+- [0081 — Store each correction in a file of its own](adr/0081-store-each-correction-in-a-file-of-its-own.md) *(amended in part by [0098](adr/0098-let-tests-serve-as-correction-records.md))*
 - [0082 — Verify the build provenance of omarchy-apps](adr/0082-verify-the-build-provenance-of-omarchy-apps.md)
 - [0083 — Run the CI gate locally as `make ci`](adr/0083-run-the-ci-gate-locally-as-make-ci.md)
 - [0084 — Accept a tool's own site or a frostyard.org guide as its docs home](adr/0084-accept-a-tools-own-site-or-a-frostyard-org-guide-as-its-docs-home.md)
@@ -116,6 +116,7 @@ which baseline rows do not apply here.
 - [0095 — Recognize static matrix splits in CI](adr/0095-recognize-static-matrix-splits-in-ci.md)
 - [0096 — Keep runs that fail the publishing test out of the group](adr/0096-keep-runs-that-fail-the-publishing-test-out-of-the-group.md)
 - [0097 — Give contributors their own guide](adr/0097-give-contributors-their-own-guide.md)
+- [0098 — Let tests serve as correction records](adr/0098-let-tests-serve-as-correction-records.md)
 
 ### Design
 
