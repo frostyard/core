@@ -18,6 +18,8 @@ work on the hub and SDK as organization requirements. Do not replace
 these projects with another hub, SDK, bookmark manager or agent service.
 Keep released artifacts, tags and repository history readable. Porter
 and Frostmarks need no notice period, export or migration code.
+The [tenets](../tenets.md#experiment-with-impunity) require a retirement
+to say whether it has a successor and to name one only if it exists.
 
 **Retire Frostnotes last.** Keep its current delivery, `notesd` and the
 working sync hub unchanged, including the installed Lodge gateway and
@@ -135,6 +137,7 @@ inputs and deployed services do not change through this Core edit.
   [portfolio plan](../plans/0002-org-portfolio-roadmap.md#incubating-repositories),
   [suite packaging plan](../plans/0010-suite-packaging.md),
   [suite release skill](../../.agents/skills/frostyard-suite-app-release/SKILL.md),
+  [shared skills](../design/shared-skills.md),
   [skills sync operations](../design/skills-sync-operations.md),
   [fleet check scope](../design/pull-request-target-policy.md#code-guard)
 
