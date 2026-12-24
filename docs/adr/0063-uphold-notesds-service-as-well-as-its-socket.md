@@ -61,3 +61,4 @@ ADR-0058 do not change.
 - Shapes: [Plan 0010](../plans/0010-suite-packaging.md) (Phase 3)
 - Snosi's [design/sysexts.md](https://github.com/frostyard/snosi/blob/main/docs/design/sysexts.md)
   (Service Activation Pattern)
+- Superseded by [ADR-0100](0100-retire-the-suite-hub-and-keep-standalone-frostmail.md) only after verified Frostnotes vault cutover; until then this decision stands.

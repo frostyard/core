@@ -64,8 +64,11 @@ optional member:
   script does not accept another owner or an arbitrary clone URL.
 
 Only keys present in `repos` are consumers. The live file is authoritative;
-it includes `chairlift`, `clix`, `firn`, `frostmarks`, `hearth`,
-`intuneme`, `lab`, `repogen`, `snosi`, `std`, and `updex`. Every one except
+it includes `chairlift`, `clix`, `firn`, `intuneme`, `lab`, `repogen`,
+`snosi`, `std`, and `updex`. Defaults apply only to these keys; sync does
+not enumerate organization repositories or infer consumers from fleet
+records. Removing a key stops both default and extra skills for that
+repository. Every remaining consumer except
 `lab` and `snosi` receives the `@go` group in addition to the default
 skills: that group is
 `frostyard-go-repo` plus the vendored Go skills
@@ -214,7 +217,8 @@ error that exits immediately.
   [ADR-0021](../adr/0021-sha-pinned-actions-and-least-privilege-ci.md),
   [ADR-0045](../adr/0045-guard-actions-secret-expiry-in-the-repository.md),
   [ADR-0064](../adr/0064-retire-snowcat.md) (snowcat and snowcat-cockpit
-  offboarded)
+  offboarded),
+  [ADR-0100](../adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md) (suite retirement)
 - Contributor guide: [Shared skills](shared-skills.md)
 - Executable contracts:
   [skills-sync.json](../../.github/skills-sync.json),

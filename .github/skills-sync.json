@@ -34,8 +34,6 @@
     "clix": ["@go"],
     "std": ["@go"],
     "intuneme": ["@go"],
-    "firn": ["@go"],
-    "hearth": ["@go"],
-    "frostmarks": ["@go"]
+    "firn": ["@go"]
   }
 }
