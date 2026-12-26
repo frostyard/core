@@ -575,8 +575,10 @@ implements [Debian publication](../design/debian-publication.md).
 - [ ] On the day Debian releases `forky`: stop publishing packages and
   extensions for `trixie`, and register omarchy-apps for `forky` only.
 - [ ] From that day: move `:latest` product by product, as each one passes.
-- **Done when:** `:latest` of every product is `forky`, and nothing builds for
-  `trixie`.
+- [ ] After the last product has moved: remove the listed workarounds and the
+  `trixie` image builds.
+- **Done when:** `:latest` of every product is `forky`, nothing builds for
+  `trixie`, and the workarounds for systemd 257 are gone.
 
 ## Later / ideas
 
