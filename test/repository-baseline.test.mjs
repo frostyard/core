@@ -333,6 +333,76 @@ test("B12: ciCoverageGaps accepts 1 make ci step", () => {
   assert.deepEqual(ciCoverageGaps(makefile, "on: [pull_request]\njobs:\n  ci:\n    steps:\n      - run: make ci\n"), []);
 });
 
+test("B12: the real make ci step cannot cover PRs with a non-PR guard", () => {
+  const ci = read(".github/workflows/ci.yml");
+  const skipped = ci.replace("- run: make ci", "- if: ${{ github.event_name != 'pull_request' }}\n        run: make ci");
+  assert.notEqual(skipped, ci);
+  assert.notDeepEqual(ciCoverageGaps(read("Makefile"), skipped), []);
+});
+
+for (const [name, fields] of [
+  ["literal false", "if: false"],
+  ["quoted event comparison", `"if": "github.event_name == 'push'"`],
+  ["folded comparison", "if: >-\n          ${{ github.event_name !=\n          'pull_request' }}"],
+  ["literal comparison", "if: |\n          ${{ 'PULL_REQUEST' != github.event_name }}"],
+  ["literal continue-on-error", "'continue-on-error': true # advisory only"],
+  ["expression continue-on-error", "continue-on-error: ${{ true }}"],
+  ["PR-only continue-on-error", "continue-on-error: ${{ github.event_name == 'pull_request' }}"],
+]) {
+  test(`B12: ${name} on a step does not cover the gate`, () => {
+    const workflow = `on: [pull_request, push]\njobs:\n  a:\n    steps:\n      - run: make ci\n        ${fields}\n`;
+    assert.deepEqual(ciCoverageGaps("ci: verify\n", workflow), ["make verify"]);
+  });
+}
+
+test("B12: a skipped job or non-blocking step leaves its split part uncovered", () => {
+  const makefile = "ci: verify\n\tgo test -race ./...\n";
+  const workflow = `on: [pull_request, push]
+jobs:
+  verify:
+    steps:
+      - run: make verify
+    'if': github.event_name == 'push'
+  race:
+    steps:
+      - {run: go test -race ./..., continue-on-error: true}
+`;
+  assert.deepEqual(ciCoverageGaps(makefile, workflow), ["make verify", "go test -race ./..."]);
+  assert.deepEqual(ciCoverageGaps(makefile, workflow.replace("go test -race ./..., continue-on-error: true", "go test -race ./...")), ["make verify"]);
+  assert.deepEqual(ciCoverageGaps(makefile, workflow.replace("'push'", "'pull_request'")), ["go test -race ./..."]);
+});
+
+test("B12: a flow job marked continue-on-error cannot cover even a recipe-free ci", () => {
+  const workflow = "on: pull_request\njobs: {gate: {continue-on-error: true, steps: [{run: make ci}]}}";
+  assert.deepEqual(ciCoverageGaps("ci:\n", workflow), ["make ci"]);
+  assert.deepEqual(ciCoverageGaps("ci:\n", workflow.replace("true", "false")), []);
+});
+
+test("B12: PR-compatible guards, nested labels and advisory siblings leave a blocking gate", () => {
+  const workflow = `on: [pull_request, push]
+jobs:
+  advisory:
+    continue-on-error: true
+    steps:
+      - run: make ci
+  gate:
+    if: github.event_name == 'pull_request'
+    env:
+      continue-on-error: true
+    steps: # no implicit step skip
+    - name: A gate step
+      env:
+        if: false
+      if: success()
+      continue-on-error: false
+      'run': |-
+        # continue-on-error: true
+        make ci
+`;
+  assert.deepEqual(ciCoverageGaps("ci: verify\n", "\uFEFF" + workflow.trimEnd().replaceAll("\n", "\r\n")), []);
+  assert.deepEqual(ciCoverageGaps("ci: verify\n", workflow.replace("      continue-on-error: false", "      continue-on-error: ${{ github.event_name == 'push' }}")), []);
+});
+
 test("B12: ciCoverageGaps accepts separate jobs that run every part of make ci (ADR-0073)", () => {
   const makefile = "verify: lint test\n\tgo vet ./...\nci: verify ui-check app-build ## verify plus the app\n\tgo test -race ./...\n\nother:\n\ttrue\n";
   const ci = [
@@ -491,6 +561,15 @@ test("B12: rejects unresolved bindings and keeps matrix evidence in its own job 
     assert.deepEqual(ciCoverageGaps(splitRaceMakefile, workflow), splitRaceGap, workflow);
   }
   assert.deepEqual(ciCoverageGaps(splitRaceMakefile, splitRaceWorkflow.replace("on: [pull_request]\n", "env:\n  SHARD: ${{ matrix.shard }}\n").replace("    env:\n      SHARD: ${{ matrix.shard }}\n", "")), splitRaceGap);
+});
+
+test("B12: matrix coverage needs a PR job and blocking shard steps", () => {
+  for (const jobField of ["if: false", "if: github.event_name != 'pull_request'", "continue-on-error: true"]) {
+    assert.deepEqual(ciCoverageGaps(splitRaceMakefile, splitRaceWorkflow.replace("  race-shards:", `  race-shards:\n    ${jobField}`)), splitRaceGap);
+  }
+  const advisory = splitRaceWorkflow.replace("      - name: Race shard", "      - continue-on-error: true\n        name: Race shard");
+  assert.deepEqual(ciCoverageGaps(splitRaceMakefile, advisory), splitRaceGap);
+  assert.deepEqual(ciCoverageGaps(splitRaceMakefile, advisory.replace("continue-on-error: true", "continue-on-error: false")), []);
 });
 
 test("B12: matrix expansion does not stand in for a split target with a recipe", () => {
