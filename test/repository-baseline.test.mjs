@@ -333,6 +333,19 @@ test("B12: ciCoverageGaps accepts 1 make ci step", () => {
   assert.deepEqual(ciCoverageGaps(makefile, "on: [pull_request]\njobs:\n  ci:\n    steps:\n      - run: make ci\n"), []);
 });
 
+for (const [name, suffix] of [
+  ["duplicate if key", "        if: true\n        if: true\n"],
+  ["tab indentation", "\t      if: true\n"],
+  ["bad indentation", "     env: {}\n"],
+  ["unclosed flow list", "    env: [\n"],
+  ["second YAML document", "---\nname: another workflow\n"],
+]) {
+  test(`B12: unreadable workflow (${name}) does not cover the gate`, () => {
+    const workflow = "on: pull_request\njobs:\n  gate:\n    steps:\n      - run: make ci\n" + suffix;
+    assert.deepEqual(ciCoverageGaps("ci: verify\n", workflow), ["make verify"]);
+  });
+}
+
 test("B12: the real make ci step cannot cover PRs with a non-PR guard", () => {
   const ci = read(".github/workflows/ci.yml");
   const skipped = ci.replace("- run: make ci", "- if: ${{ github.event_name != 'pull_request' }}\n        run: make ci");
@@ -342,6 +355,7 @@ test("B12: the real make ci step cannot cover PRs with a non-PR guard", () => {
 
 for (const [name, fields] of [
   ["literal false", "if: false"],
+  ["expression false", "if: ${{ false }}"],
   ["quoted event comparison", `"if": "github.event_name == 'push'"`],
   ["folded comparison", "if: >-\n          ${{ github.event_name !=\n          'pull_request' }}"],
   ["literal comparison", "if: |\n          ${{ 'PULL_REQUEST' != github.event_name }}"],

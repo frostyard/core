@@ -106,7 +106,7 @@ function coversPullRequest(fields) {
 function prGateJobs(workflowText) {
   let workflow;
   try {
-    workflow = parse(workflowText, { logLevel: "silent" });
+    workflow = parse(workflowText, { logLevel: "error" });
   } catch {
     return []; // unreadable YAML cannot supply coverage
   }
