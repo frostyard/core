@@ -13,13 +13,13 @@ legacy `stable` suite to explicit codenames at
 - **Done:** the writer, the seeded `trixie` suite, CDN caching, every
   producer whose packages Snosi installs, Snosi itself (Phases 1–5),
   the validation of `forky` (Phase 6), and steady state (Phase 7).
-- **What remains:** the open question on legacy `stable` after
-  2027-09-30. "What Repogen becomes" was decided on 2026-11-17 (see
+- **What remains:** the move to `forky` (Phase 8), and the open question on
+  legacy `stable` after 2027-09-30. "What Repogen becomes" was decided on 2026-11-17 (see
   [Resolved questions](#resolved-questions)).
-- **Suites:** `forky` is a 2nd suite beside `trixie`, not its successor.
-  `trixie` stays, and it stays the default; nothing is promoted or moved.
-  The aim is a pipeline that works for `forky` the day Debian releases it,
-  and that a host can switch to now, by choice.
+- **Suites:** `trixie` is the default until `forky` replaces it
+  ([ADR-0101](../adr/0101-support-only-debian-forky-once-it-is-released.md),
+  [Phase 8](#phase-8--move-to-forky)). Until then a host can switch to
+  `forky` by choice.
 
 NBC retirement stays with
 [Plan 0008](0008-post-nbc-bootc-only-transition.md). omarchy-apps publishes
@@ -502,8 +502,8 @@ until that queue is processed.
     `main-20261113192000-4de76c0`. Its Debian-name step audited `trixie`
     and `forky`, each against the 4 Debian suites named above, with no
     finding.
-- [x] Keep `trixie` published beside `forky`: `forky` is not promoted, so
-  `trixie` has no end date in this plan. Keep signed `stable` unchanged
+- [x] Keep `trixie` published beside `forky`. `trixie` ends with
+  [Phase 8](#phase-8--move-to-forky). Keep signed `stable` unchanged
   through at least 2027-09-30.
   - This is a standing rule. The tick records that it held when checked
     on 2026-11-18, not that it ended. It stays in force: `stable` through
@@ -522,8 +522,8 @@ until that queue is processed.
     keeps signed `stable` readable and unchanged through at least
     2027-09-30, with every pool byte its indexes reference. No redirect,
     symlink or alias points `stable` at a codename. `trixie` stays readable
-    for at least 90 days after `forky` is promoted. `forky` is not
-    promoted, so `trixie` has no end date.
+    for at least 90 days after `forky` is promoted. [Phase 8](#phase-8--move-to-forky)
+    is that promotion.
   - Metadata: the following `InRelease` files were read on 2026-11-18 at
     00:07 UTC. None had a `Valid-Until` field:
     - [`trixie`](https://repository.frostyard.org/debian/dists/trixie/InRelease):
@@ -557,6 +557,22 @@ until that queue is processed.
   Both held on 2026-11-18:
   - the nightly-audit item above records the passing scheduled runs;
   - the retention-windows item above records policy, metadata and versions.
+
+## Phase 8 — Move to `forky`
+
+Governed by [ADR-0101](../adr/0101-support-only-debian-forky-once-it-is-released.md).
+
+- [ ] By 2027-03-15: repeat Phase 6's install, update and rollback on current
+  images of all four products, and give Docker and Sunshine a `forky` answer.
+- [ ] From then until the release: run `forky` daily on one real machine, and
+  move used `trixie` systems to `forky` and back, with their settings and
+  app data.
+- [ ] List every workaround for systemd 257, to remove after the move.
+- [ ] Before the move: tell users what changes and how to go back.
+- [ ] After Debian releases `forky`: move `latest` product by product, as each
+  one passes.
+- **Done when:** `latest` of every product is `forky`, and nothing builds for
+  `trixie`.
 
 ## Later / ideas
 

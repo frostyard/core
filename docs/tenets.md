@@ -15,7 +15,17 @@ Frostyard builds bootc Debian images and the tooling to make them comfortable, r
 
 ## Work with Upstream, not around it
 
-Use as many of the features of modern systemd-based Linux as we can. Work in that ecosystem rather than fighting it. Take the stability of Debian and bring the security and flexibility of modern systemd features. Provide bridges where necessary while Debian's systemd versions catch up to our dreams, and remove each bridge when Debian catches up.
+Use as many of the features of modern systemd-based Linux as we can. Work in that ecosystem rather than fighting it. Take the stability of Debian and bring the security and flexibility of modern systemd features.
+
+**Do it the systemd way first.**
+
+- When systemd has a supported way to do something, use it.
+- When we build a system component ourselves, make it behave like a systemd one: socket activation, a Varlink interface, polkit for permission, drop-ins for settings.
+- When we do it differently, an ADR says why and what would let us switch.
+
+This is about the system. Desktop apps follow the desktop's own conventions, such as portals, and we use the services that Flatpak and fwupd already have. It applies to new work; nothing is rewritten only to comply.
+
+Build for the systemd in Debian forky. Add no new workaround for an older one, and remove the ones we have when trixie support ends ([ADR-0101](adr/0101-support-only-debian-forky-once-it-is-released.md)).
 
 ## Delivery
 

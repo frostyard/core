@@ -119,6 +119,7 @@ which baseline rows do not apply here.
 - [0098 — Let tests serve as correction records](adr/0098-let-tests-serve-as-correction-records.md) *(amended in part by [0099](adr/0099-accept-corrected-wording-without-a-guard.md))*
 - [0099 — Accept corrected wording without a guard](adr/0099-accept-corrected-wording-without-a-guard.md)
 - [0100 — Retire the suite hub and keep standalone Frostmail](adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md)
+- [0101 — Support only Debian forky once it is released](adr/0101-support-only-debian-forky-once-it-is-released.md)
 
 ### Design
 
