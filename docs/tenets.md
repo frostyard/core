@@ -23,7 +23,7 @@ Use as many of the features of modern systemd-based Linux as we can. Work in tha
 - When we build a system component ourselves, make it behave like a systemd one: socket activation, a Varlink interface, polkit for permission, drop-ins for settings.
 - When we do it differently, an ADR says why and what would let us switch.
 
-This is about the system. Desktop apps follow the desktop's own conventions, such as portals, and we use the services that Flatpak and fwupd already have. It applies to new work; nothing is rewritten only to comply.
+This is about the system. Desktop apps follow the desktop's own conventions, such as portals, and we use the services that Flatpak and fwupd already have. New work starts this way, and we rework the tools we already have, such as ChairLift, to move them forward too.
 
 Build for the systemd in Debian forky. Add no new workaround for an older one, and remove the ones we have once every product has moved to forky ([ADR-0101](adr/0101-support-only-debian-forky-once-it-is-released.md)).
 
