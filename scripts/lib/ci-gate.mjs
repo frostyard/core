@@ -1,27 +1,29 @@
-// The CI gate readers (ADR-0073, ADR-0083). Hand-written line readers for
-// GitHub Actions workflows, Makefiles and package.json scripts; no YAML
-// parser, because CI's fleet-conventions job runs without `npm ci`. Each
-// reader claims only what its comment says, and test/ci-gate.test.mjs and
-// test/repository-baseline.test.mjs test its input shapes.
+// The CI gate readers (ADR-0073, ADR-0083). B12 parses the workflow with
+// the same YAML library as the fleet gate; the other readers scan lines
+// or shell commands. Their input shapes are tested in test/ci-gate.test.mjs
+// and test/repository-baseline.test.mjs.
+
+import { parse } from "yaml";
+
+// Shell comments: from an unquoted # at the start or after a blank.
+function stripShellComment(line) {
+  let quote = null;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quote) {
+      if (c === quote) quote = null;
+    } else if (c === "'" || c === '"') {
+      quote = c;
+    } else if (c === "#" && (i === 0 || /\s/.test(line[i - 1]))) {
+      return line.slice(0, i).trim();
+    }
+  }
+  return line.trim();
+}
 
 // Only the commands of `run:` steps count: comments, step names and other
 // keys do not.
 export function workflowCommands(workflowText) {
-  // Shell comments: from an unquoted # at the start or after a blank.
-  const stripShellComment = (line) => {
-    let quote = null;
-    for (let i = 0; i < line.length; i++) {
-      const c = line[i];
-      if (quote) {
-        if (c === quote) quote = null;
-      } else if (c === "'" || c === '"') {
-        quote = c;
-      } else if (c === "#" && (i === 0 || /\s/.test(line[i - 1]))) {
-        return line.slice(0, i).trim();
-      }
-    }
-    return line.trim();
-  };
   const lines = splitLines(workflowText);
   const commands = [];
   let stepsIndent = -1; // indent of the current `steps:` key
@@ -82,6 +84,41 @@ export function workflowCommands(workflowText) {
   return commands;
 }
 
+// Only recognize boolean constants and a direct comparison against the
+// PR event, optionally in ${{ ... }}. Leave runtime conditions unknown.
+function prBoolean(value) {
+  if (typeof value === "boolean") return value;
+  if (typeof value !== "string") return undefined;
+  const expression = value.trim().replace(/^\$\{\{\s*([\s\S]*?)\s*\}\}$/, "$1");
+  if (/^false$/i.test(expression)) return false;
+  if (/^true$/i.test(expression)) return true;
+  const test = /^(?:github\.event_name\s*(==|!=)\s*'([\w-]+)'|'([\w-]+)'\s*(==|!=)\s*github\.event_name)$/i.exec(expression);
+  if (!test) return undefined;
+  const [, forward, event, reverseEvent, reverse] = test;
+  const isPR = (event ?? reverseEvent).toLowerCase() === "pull_request";
+  return (forward ?? reverse) === "==" ? isPR : !isPR;
+}
+
+function coversPullRequest(fields) {
+  return prBoolean(fields.if) !== false && prBoolean(fields["continue-on-error"]) !== true;
+}
+
+function prGateJobs(workflowText) {
+  let workflow;
+  try {
+    workflow = parse(workflowText, { logLevel: "error" });
+  } catch {
+    return []; // unreadable YAML cannot supply coverage
+  }
+  return Object.values(workflow?.jobs ?? {}).flatMap((job) => {
+    if (!Array.isArray(job?.steps) || !coversPullRequest(job)) return [];
+    const steps = job.steps.filter((step) => typeof step?.run === "string" && coversPullRequest(step));
+    return [{ ...job, steps }];
+  });
+}
+
+const runCommands = (run) => splitLines(run).map(stripShellComment).filter(Boolean);
+
 // B12 (ADR-0073): `make ci` covers the whole gate. Otherwise each `ci`
 // prerequisite needs a literal `make <target>` call or, for a recipe-free
 // split target, one same-job matrix step that reaches each component once.
@@ -90,7 +127,8 @@ export function ciCoverageGaps(makefileText, workflowText) {
   const lines = makefileText.split("\n");
   const start = lines.findIndex((line) => /^ci\s*:(?!=)/.test(line));
   if (start === -1) return ["a ci target in the Makefile"];
-  const commands = workflowCommands(workflowText);
+  const jobs = prGateJobs(workflowText);
+  const commands = jobs.flatMap((job) => job.steps.flatMap((step) => runCommands(step.run)));
   // `make a b` runs both targets (makeCalls, ADR-0083).
   const runsMake = (target) => commands.some((command) => makeCalls(command).includes(target));
   if (runsMake("ci")) return [];
@@ -114,7 +152,7 @@ export function ciCoverageGaps(makefileText, workflowText) {
       gaps.push(`make ${target}`);
       continue;
     }
-    matrices ??= matrixBindings(workflowText);
+    matrices ??= matrixBindings(jobs);
     const covered = matrices.some((calls) => {
       if (calls.length !== parts.size || new Set(calls).size !== calls.length) return false;
       const remaining = new Set(parts);
@@ -131,7 +169,7 @@ export function ciCoverageGaps(makefileText, workflowText) {
     const target = /^make (\S+)$/.exec(command);
     if (target ? !runsMake(target[1]) : !commands.includes(command)) gaps.push(command);
   }
-  return gaps;
+  return prerequisites.length || recipe.length ? gaps : ["make ci"];
 }
 
 // ---------------------------------------------------------------------------
@@ -224,100 +262,31 @@ function splitLines(text) {
   return text.replace(/^\uFEFF/, "").split(/\r?\n/);
 }
 
-// Entries at the first line's indentation; each keeps its deeper lines.
-// An indentless list belongs to the preceding block mapping key.
-function yamlEntries(lines, list = false) {
-  const indent = lines.length ? indentOf(lines[0]) : 0;
-  const entries = new Map();
-  let entry;
-  for (const line of lines) {
-    const text = line.slice(indent);
-    const item = /^- +(.*)$/.exec(text);
-    const column = indentOf(line);
-    if (column < indent) return null;
-    if (column > indent || (!list && item)) {
-      if (!entry) return null;
-      entry.body.push(line);
-      continue;
-    }
-    const key = /^([\w.-]+|'[\w.-]+'|"[\w.-]+")\s*:\s*(.*)$/.exec(text);
-    if (list ? !item : !key) return null;
-    const name = list ? entries.size : key[1].replace(/['"]/g, "");
-    if (entries.has(name)) return null;
-    entry = list ? { value: "", body: [line.replace(/^( *)- /, "$1  ")] } : { value: key[2], body: [] };
-    entries.set(name, entry);
-  }
-  return entries;
-}
-
-const blockMapping = (entry) => entry?.value === "" ? yamlEntries(entry.body) : null;
-
-function matrixValues({ value, body }) {
-  let items;
-  if (value.startsWith("[")) {
-    const flow = [value, ...body.map((line) => line.trim())].join(" ");
-    if (!flow.endsWith("]") || flowValue(flow) !== flow) return null;
-    items = splitTopLevel(flow.slice(1, -1));
-    if (items.at(-1) === "") items.pop(); // optional trailing comma
-  } else if (value === "" && body.length) {
-    const indent = indentOf(body[0]);
-    const list = body.map((line) => indentOf(line) === indent && /^-\s+(.+)$/.exec(line.trim()));
-    if (!list.every(Boolean)) return null;
-    items = list.map((item) => item[1]);
-  } else return null;
-  const values = items.map((item) => {
-    const word = /^(?:'([\w][\w.-]*)'|"([\w][\w.-]*)"|([A-Za-z_][\w.-]*))$/.exec(item);
-    if (!word || (word[3] && /^(?:true|false|null)$/i.test(word[3]))) return null;
-    return word[1] ?? word[2] ?? word[3];
-  });
-  return values.length && values.every(Boolean) ? values : null;
-}
-
 // Each candidate is the expanded target names of one matrix run step.
-// Only block job/strategy/env mappings, one static axis (no include/exclude),
-// and a simple make command with one shell variable in its target are read.
-// A step env that shadows the binding, or a conditional step, is not proof.
-function matrixBindings(workflowText) {
-  const lines = splitLines(workflowText).map(stripYamlComment).filter((line) => line.trim() !== "");
-  if (lines[0] === "---") lines.shift();
-  const jobs = blockMapping(yamlEntries(lines)?.get("jobs"));
+// Only one static axis (no include/exclude) and a simple make command with
+// one shell variable in its target are read. A step env that shadows the
+// binding, or a conditional step, is not proof.
+function matrixBindings(jobs) {
   const calls = [];
-  for (const job of jobs?.values() ?? []) {
-    const fields = blockMapping(job);
-    const matrix = blockMapping(blockMapping(fields?.get("strategy"))?.get("matrix"));
-    const env = blockMapping(fields?.get("env"));
-    const steps = fields?.get("steps");
-    if (matrix?.size !== 1 || !env || steps?.value !== "") continue;
-    const [[axis, entry]] = matrix;
-    if (axis === "include" || axis === "exclude") continue;
-    const values = matrixValues(entry);
-    if (!values) continue;
-    for (const step of yamlEntries(steps.body, true)?.values() ?? []) {
-      const keys = blockMapping(step);
-      const run = keys?.get("run");
-      if (!run || keys.has("if")) continue;
-      let command = run.value;
-      if (/^[|>][-+]?$/.test(command) && run.body.length === 1) command = run.body[0].trim();
-      else if (run.body.length) continue;
-      else if (command.startsWith("'")) command = command.replace(/^'(.*)'$/, "$1");
-      else if (command.startsWith('"')) {
-        try {
-          command = JSON.parse(command);
-        } catch {
-          continue;
-        }
-      }
+  for (const job of jobs) {
+    const axes = Object.entries(job.strategy?.matrix ?? {});
+    if (axes.length !== 1) continue;
+    const [[axis, values]] = axes;
+    if (axis === "include" || axis === "exclude" || !Array.isArray(values) || !values.length) continue;
+    if (values.some((value) => typeof value !== "string" || !/^[\w][\w.-]*$/.test(value))) continue;
+    for (const step of job.steps) {
+      if (Object.hasOwn(step, "if")) continue;
+      const [command, ...rest] = runCommands(step.run);
+      if (!command || rest.length) continue;
       const target = /^make[ \t]+(?:"([^"\s]+)"|([^'"\s]+))$/.exec(command);
       const template = target && /^([\w.-]*)\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))([\w.-]*)$/.exec(target[1] ?? target[2]);
       if (!template) continue;
       const [, prefix, braced, bare, suffix] = template;
       const variable = braced ?? bare;
-      const stepEnv = keys.get("env");
-      if (stepEnv && (blockMapping(stepEnv)?.has(variable) ?? true)) continue;
-      const binding = env.get(variable);
-      if (!binding || binding.body.length) continue;
-      const expression = binding.value.replace(/^(["'])(.*)\1$/, "$2");
-      const axisRef = /^\$\{\{\s*matrix\.([\w-]+)\s*\}\}$/.exec(expression);
+      if (step.env && (typeof step.env !== "object" || Object.hasOwn(step.env, variable))) continue;
+      const binding = job.env?.[variable];
+      if (typeof binding !== "string") continue;
+      const axisRef = /^\$\{\{\s*matrix\.([\w-]+)\s*\}\}$/.exec(binding.trim());
       if (axisRef?.[1] !== axis) continue;
       const expanded = values.map((value) => `${prefix}${value}${suffix}`);
       if (expanded.every((name) => !name.startsWith("-"))) calls.push(expanded);
