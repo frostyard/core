@@ -207,3 +207,4 @@ This ADR supersedes ADR-0048 and ADR-0054, and supersedes ADR-0009 in part
   [ADR-0052](0052-remove-nbc-artifact-retention-gates.md)
 - Related: [ADR-0056](0056-rebuild-images-after-apt-publication.md)
 - Monitored by: [stable repository drift alarm](../design/stable-repository-drift-alarm.md)
+- Amended in part by: [ADR-0101](0101-support-only-debian-forky-once-it-is-released.md)

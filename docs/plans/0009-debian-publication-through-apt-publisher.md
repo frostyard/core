@@ -502,8 +502,9 @@ until that queue is processed.
     `main-20261113192000-4de76c0`. Its Debian-name step audited `trixie`
     and `forky`, each against the 4 Debian suites named above, with no
     finding.
-- [x] Keep `trixie` published beside `forky`. `trixie` ends with
-  [Phase 8](#phase-8--move-to-forky). Keep signed `stable` unchanged
+- [x] Keep `trixie` published beside `forky`. New `trixie`
+  publication stops at the end of [Phase 8](#phase-8--move-to-forky); the suite
+  then stays readable for at least 90 days. Keep signed `stable` unchanged
   through at least 2027-09-30.
   - This is a standing rule. The tick records that it held when checked
     on 2026-11-18, not that it ended. It stays in force: `stable` through
@@ -560,7 +561,8 @@ until that queue is processed.
 
 ## Phase 8 — Move to `forky`
 
-Governed by [ADR-0101](../adr/0101-support-only-debian-forky-once-it-is-released.md).
+Governed by [ADR-0101](../adr/0101-support-only-debian-forky-once-it-is-released.md);
+implements [Debian publication](../design/debian-publication.md).
 
 - [ ] By 2027-03-15: repeat Phase 6's install, update and rollback on current
   images of all four products, and give Docker and Sunshine a `forky` answer.
@@ -569,9 +571,9 @@ Governed by [ADR-0101](../adr/0101-support-only-debian-forky-once-it-is-released
   app data.
 - [ ] List every workaround for systemd 257, to remove after the move.
 - [ ] Before the move: tell users what changes and how to go back.
-- [ ] After Debian releases `forky`: move `latest` product by product, as each
-  one passes.
-- **Done when:** `latest` of every product is `forky`, and nothing builds for
+- [ ] After Debian releases `forky`: move `:latest` product by product, as each
+  one passes, and make omarchy-apps build for `forky` only.
+- **Done when:** `:latest` of every product is `forky`, and nothing builds for
   `trixie`.
 
 ## Later / ideas
