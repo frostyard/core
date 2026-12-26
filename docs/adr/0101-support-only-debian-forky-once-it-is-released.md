@@ -45,10 +45,11 @@ Debian does not support bootc as a way to install or update a system.
   producer's registration drops it. "Built once per codename" no longer
   includes it. The suite stays readable until at least 90 days after the last
   product has moved.
-- ADR-0060, ADR-0066 and ADR-0067: wherever their decisions name `trixie` for
-  omarchy-apps, `forky` replaces it. That covers the registration, the build
-  container, the `publish-deb` request, the index the build compares with, and
-  the suite that keeps the newest two versions.
+- ADR-0060, ADR-0066 and ADR-0067: for new builds of omarchy-apps, `forky`
+  replaces `trixie` in the registration, the build container, the
+  `publish-deb` request, the index the build compares with, and the suite that
+  keeps the newest two versions. Versions already published stay where they
+  are.
 
 **Who owns a bug.** A failure to install, boot, update or roll back an image
 is ours, or belongs to upstream bootc or composefs. It is not reported to

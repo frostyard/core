@@ -573,7 +573,8 @@ implements [Debian publication](../design/debian-publication.md).
 - [ ] List every workaround for systemd 257, to remove after the move.
 - [ ] Before the move: tell users what changes and how to go back.
 - [ ] On the day Debian releases `forky`: stop publishing packages and
-  extensions for `trixie`, and register omarchy-apps for `forky` only.
+  extensions for `trixie`, drop `trixie` from every producer's registration,
+  and register omarchy-apps for `forky` only.
 - [ ] From that day: move `:latest` product by product, as each one passes.
 - [ ] After the last product has moved: remove the listed workarounds and the
   `trixie` image builds.
