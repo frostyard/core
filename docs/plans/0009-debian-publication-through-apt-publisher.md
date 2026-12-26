@@ -503,8 +503,9 @@ until that queue is processed.
     and `forky`, each against the 4 Debian suites named above, with no
     finding.
 - [x] Keep `trixie` published beside `forky`. New `trixie`
-  publication stops at the end of [Phase 8](#phase-8--move-to-forky); the suite
-  then stays readable for at least 90 days. Keep signed `stable` unchanged
+  publication stops when Debian releases `forky`; the suite stays readable
+  until at least 90 days after the end of
+  [Phase 8](#phase-8--move-to-forky). Keep signed `stable` unchanged
   through at least 2027-09-30.
   - This is a standing rule. The tick records that it held when checked
     on 2026-11-18, not that it ended. It stays in force: `stable` through
@@ -571,8 +572,9 @@ implements [Debian publication](../design/debian-publication.md).
   app data.
 - [ ] List every workaround for systemd 257, to remove after the move.
 - [ ] Before the move: tell users what changes and how to go back.
-- [ ] After Debian releases `forky`: move `:latest` product by product, as each
-  one passes, and make omarchy-apps build for `forky` only.
+- [ ] On the day Debian releases `forky`: stop publishing packages and
+  extensions for `trixie`, and register omarchy-apps for `forky` only.
+- [ ] From that day: move `:latest` product by product, as each one passes.
 - **Done when:** `:latest` of every product is `forky`, and nothing builds for
   `trixie`.
 

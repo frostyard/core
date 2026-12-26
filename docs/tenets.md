@@ -25,7 +25,7 @@ Use as many of the features of modern systemd-based Linux as we can. Work in tha
 
 This is about the system. Desktop apps follow the desktop's own conventions, such as portals, and we use the services that Flatpak and fwupd already have. It applies to new work; nothing is rewritten only to comply.
 
-Build for the systemd in Debian forky. Add no new workaround for an older one, and remove the ones we have when trixie support ends ([ADR-0101](adr/0101-support-only-debian-forky-once-it-is-released.md)).
+Build for the systemd in Debian forky. Add no new workaround for an older one, and remove the ones we have once every product has moved to forky ([ADR-0101](adr/0101-support-only-debian-forky-once-it-is-released.md)).
 
 ## Delivery
 

@@ -29,22 +29,28 @@ Debian does not support bootc as a way to install or update a system.
   system work targets forky's systemd and adds no workaround for trixie's. A
   feature that needs the newer systemd may be missing on plain trixie.
 - **On the day Debian releases forky,** support for trixie ends. Only forky and
-  later get fixes, features and answers to bug reports.
+  later get fixes, features and answers to bug reports. No new package or
+  extension version is published for trixie.
 - **The tag moves when it is safe.** From that day, the `:latest` tag of each
   product moves to forky as soon as that product passes install, update,
   trixie to forky, and rollback to trixie. Until it passes, its trixie image
-  is still rebuilt, so its users keep getting Debian's security updates.
-  Nothing else is done for trixie.
-- **When the last product has moved,** trixie builds and publication stop.
+  is still rebuilt from the packages already published, so its users keep
+  getting Debian's security updates. Nothing else is done for trixie.
+- **When the last product has moved,** trixie image builds stop, and the
+  workarounds for its systemd are removed.
 
-**What this changes in earlier ADRs.** Once trixie publication stops:
+**What this changes in earlier ADRs,** from the day Debian releases forky:
 
-- ADR-0055: producers build and publish for forky and later only. `trixie` is
-  no longer a target for new packages, and "once per codename" no longer
-  includes it. Its packages stay readable for at least 90 days after the last
+- ADR-0055: `trixie` is no longer a target for new packages, and every
+  producer's registration drops it. "Built once per codename" no longer
+  includes it. The suite stays readable until at least 90 days after the last
   product has moved.
-- ADR-0060, ADR-0066 and ADR-0067: omarchy-apps builds in Debian forky, publishes
-  to `forky`, and compares with the `forky` index to decide what to build.
+- ADR-0060: the registration of omarchy-apps for `trixie` only is replaced by
+  one for `forky` only, and its packages are built in Debian forky.
+- ADR-0066: its clause that keeps the `trixie`-only registration is replaced
+  the same way.
+- ADR-0067: the build compares with the published `forky` index, not `trixie`'s,
+  and the newest two versions are kept in `forky`.
 
 **Who owns a bug.** A failure to install, boot, update or roll back an image
 is ours, or belongs to upstream bootc or composefs. It is not reported to
