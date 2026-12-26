@@ -81,3 +81,4 @@ to disable Actions and to archive the repository no longer apply.
   [ADR-0056](0056-rebuild-images-after-apt-publication.md)
 - Related: [ADR-0059](0059-publish-image-only-packages-in-a-separate-apt-component.md)
 - Shapes: [Plan 0009](../plans/0009-debian-publication-through-apt-publisher.md)
+- Amended in part by: [ADR-0101](0101-support-only-debian-forky-once-it-is-released.md)

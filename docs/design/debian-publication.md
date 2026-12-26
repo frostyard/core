@@ -128,6 +128,8 @@ the repository paths that never change under the same name.
   [ADR-0056](../adr/0056-rebuild-images-after-apt-publication.md),
   [ADR-0014](../adr/0014-single-gpg-trust-root.md),
   [ADR-0067](../adr/0067-publish-omarchy-apps-on-change-and-keep-the-newest-two.md) (retention count)
+- Support for `trixie` and its end: [ADR-0101](../adr/0101-support-only-debian-forky-once-it-is-released.md),
+  [Plan 0009, Phase 8](../plans/0009-debian-publication-through-apt-publisher.md#phase-8--move-to-forky)
 - Contracts: [apt-publisher README](https://github.com/frostyard/apt-publisher/blob/main/README.md)
 - Built in: [Plan 0009](../plans/0009-debian-publication-through-apt-publisher.md)
 - Accepted, not yet built: [ADR-0059](../adr/0059-publish-image-only-packages-in-a-separate-apt-component.md)

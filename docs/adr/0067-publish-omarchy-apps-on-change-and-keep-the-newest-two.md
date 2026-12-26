@@ -118,3 +118,4 @@ Everything else in those ADRs stands.
 - Implemented in: [`frostyard/omarchy-apps`](https://github.com/frostyard/omarchy-apps)
   and [`frostyard/apt-publisher`](https://github.com/frostyard/apt-publisher)
   ([ADR-0003 there](https://github.com/frostyard/apt-publisher/blob/main/docs/adr/0003-keep-the-newest-versions-of-a-producer.md))
+- Amended in part by: [ADR-0101](0101-support-only-debian-forky-once-it-is-released.md)
