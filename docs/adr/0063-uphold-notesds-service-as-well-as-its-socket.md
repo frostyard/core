@@ -1,6 +1,6 @@
 # 0063 — Uphold notesd's service as well as its socket
 
-- **Status:** Accepted (2026-10-27)
+- **Status:** Applies to Notes sysext delivery until the vault gate in [ADR-0100](0100-retire-the-suite-hub-and-keep-standalone-frostmail.md); see [ADR-0103](0103-gate-the-last-frostnotes-listing-change.md) for retirement without changing installed units.
 - **Date:** 2026-10-27
 
 ## Context

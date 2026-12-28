@@ -6,7 +6,9 @@ record the original rollout; they do not authorize new work. For ongoing
 Frostmail delivery, use the
 [standalone Flatpak release skill](../../.agents/skills/frostyard-suite-app-release/SKILL.md).
 The existing Frostnotes delivery and its sync hub stay unchanged until
-verified vault cutover; the old host move is not a prerequisite.
+verified vault cutover. [ADR-0103](../adr/0103-gate-the-last-frostnotes-listing-change.md)
+also gates the final Flatpak unlisting on Frostmail 0.14.0 being published
+in the remote. The old host move is not a prerequisite.
 
 This plan ships frostyard's suite as
 [ADR-0058](../adr/0058-ship-suite-desktop-apps-as-flatpaks-and-services-as-sysexts.md)
