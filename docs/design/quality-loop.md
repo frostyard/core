@@ -185,6 +185,17 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
   on the same SHA, files 1 issue per flaky test in the repository where it
   ran, and records rerun counts for the fleet metrics.
 
+## Issue triage
+
+The `ai-fix-requested` issue handoff is retired
+([ADR-0102](../adr/0102-retire-the-ai-fix-requested-issue-handoff.md)).
+Keep ordinary bug and documentation labels for classifying issues. Core has
+no handoff workflow and does not create or apply the retired label. The
+[`make ci` guard](../../test/retired-issue-handoff.test.mjs) checks core's
+committed workflow and label configuration, not GitHub settings or other
+repositories. Removing a leftover GitHub label is an owner step, separate
+from merging the code change.
+
 ## Operational notes
 
 Re-run every gate locally before pushing:

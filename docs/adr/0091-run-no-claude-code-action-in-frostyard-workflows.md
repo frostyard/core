@@ -142,3 +142,4 @@
   organization gate),
   [ADR-0088](0088-read-the-action-pin-in-workflow-tests-never-hard-code-it.md),
   [ADR-0090](0090-scope-action-pins-and-check-them-repository-wide.md)
+- Amended in part by: [ADR-0102](0102-retire-the-ai-fix-requested-issue-handoff.md)
