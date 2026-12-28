@@ -130,6 +130,9 @@ paths, and a new repository that adds the caller is covered at once. The
 event rule also stops any other event for these 2 files; the caller has no
 other trigger.
 
+No rollout action is needed for `frostyard/porter`, archived on 2026-12-28.
+Its entry in the workflow inventory below records the original rollout only.
+
 ### Step 2: the repository policies (bketelsen)
 
 Web UI, as the account owner, in each repository of this list:
