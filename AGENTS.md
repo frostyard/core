@@ -97,10 +97,11 @@ Start from .agents/skills/TEMPLATE/SKILL.md. -->
   [ADR-0078](docs/adr/0078-sort-pull-requests-by-levels-l1-to-l4.md),
   [risk-paths spec](docs/specs/risk-paths.md)).
 - **Releasing Frostmail's standalone Linux Flatpak: candidate,
-  clean-desktop gate, promotion and listing; existing Frostnotes delivery
-  only until vault cutover** →
+  clean-desktop gate, promotion and listing; keep Frostnotes listed through
+  verified vault cutover and Frostmail 0.14.0 publication** →
   [.agents/skills/frostyard-suite-app-release/SKILL.md](.agents/skills/frostyard-suite-app-release/SKILL.md)
-  ([ADR-0100](docs/adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md)).
+  ([ADR-0100](docs/adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md),
+  [ADR-0103](docs/adr/0103-gate-the-last-frostnotes-listing-change.md)).
 - **Writing, accepting, amending or superseding an ADR (core or
   repository-local)** →
   [.agents/skills/frostyard-write-adr/SKILL.md](.agents/skills/frostyard-write-adr/SKILL.md)

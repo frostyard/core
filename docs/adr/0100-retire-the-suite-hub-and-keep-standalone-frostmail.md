@@ -1,6 +1,6 @@
 # 0100 — Retire the suite hub and keep standalone Frostmail
 
-- **Status:** Accepted (amends ADR-0058 and ADR-0062 in part)
+- **Status:** Accepted (amends ADR-0058 and ADR-0062 in part; [ADR-0103](0103-gate-the-last-frostnotes-listing-change.md) adds the final listing gate)
 - **Date:** 2026-12-24
 
 ## Context

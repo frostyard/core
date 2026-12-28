@@ -1,6 +1,6 @@
 ---
 name: frostyard-suite-app-release
-description: Release Frostmail as a standalone Linux Flatpak through an attested candidate, a clean-desktop gate, promotion and the Flatpak listing. Preserve existing Frostnotes delivery until its vault cutover.
+description: Release Frostmail as a standalone Linux Flatpak through an attested candidate, a clean-desktop gate, promotion and the Flatpak listing. Keep the final Frostnotes listing until both retirement gates are met.
 ---
 
 # Release a suite app: Flatpak candidate, gate and promotion
@@ -125,10 +125,12 @@ records the package and activation layout. It is not a release checklist.
 
 Frostnotes and its existing `notesd` delivery, including the service and
 socket in [ADR-0063](https://github.com/frostyard/core/blob/main/docs/adr/0063-uphold-notesds-service-as-well-as-its-socket.md),
-stay under the existing repository runbooks until vault cutover. Keep
-its existing sync-mode and two-way mode-change checks: no data moves or
-disappears, and no second daemon runs. This skill does not authorize
-changes to the hub, service, packaging or listing.
+stay under the existing repository runbooks until verified vault cutover.
+Unlisting Frostnotes also waits until the published remote lists Frostmail
+0.14.0 at its approved digest ([ADR-0103](https://github.com/frostyard/core/blob/main/docs/adr/0103-gate-the-last-frostnotes-listing-change.md)).
+A tag, promotion run alone, or test catalogue is not proof of publication.
+This skill does not authorize changes to the hub, service, packaging or
+listing.
 
 ## Pitfalls
 
