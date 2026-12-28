@@ -6,11 +6,8 @@ description: Turn a fuzzy multi-step or multi-repo goal into an approved plan an
 # Plan a project into an approved task graph
 
 A plan turns one goal into settled decisions and a graph of bounded tasks
-before any work starts. On the team's Desk this is a **plan thread**: the
-desk owns the plan file, the planning session writes it through the `plan`
-tool, Brian approves one revision and its graph, Odrade delegates the tasks,
-and a whole-plan verification closes it. Without the Desk, the same steps
-hold with a plan document and an approval in writing.
+before any work starts. Keep the plan, decisions, and task graph in a
+versioned document. Brian approves one exact revision in writing.
 
 Done looks like: every question that changes the shape was answered and
 written back into the plan; the graph is valid (below); Brian approved that
@@ -36,22 +33,19 @@ evidence; and the whole-plan verification passed.
 
 2. **Write the plan in sections.** One section per subject (goal and
    non-goals, design, each risky seam, rollout, done-evidence), each with a
-   stable heading. On the Desk, write with `plan write` and the revision you
-   read; a stale revision is refused, so read again and merge. The desk owns
-   the Decisions and Tasks sections: do not write them.
+   stable heading. Include sections for decisions and the task graph so
+   both are part of the revision Brian reviews.
 
-3. **Turn every open question into an ask anchored to its section.** One
-   decision per ask, with 2 to 6 options and up to 5 criteria to weigh them
-   (`plan ask`). Put the option you recommend first and say why in the
-   section. When an answer comes, write it back into that section in the
-   same write that names the ask (`asks: [{ask, gen}]`); an answer not
-   written back keeps the plan unsettled. For an expert view, start 1 to 3
-   read-only consults on the ask (`plan consult`); their findings attach to
-   the decision. Section comments from Brian are settled the same way.
-   A question that binds more than one repository and outlives the plan
-   becomes an ADR task (see the frostyard-write-adr skill).
+3. **Anchor each open question to its section.** One decision per
+   question, with 2 to 6 options and up to 5 criteria to weigh them. Put
+   the recommended option first and say why. Record each answer in the
+   section it settles. If an expert view would help, ask 1 to 3 reviewers
+   to give read-only feedback before settling the question. Resolve
+   Brian's comments in the same document. A decision that binds more than
+   one repository and outlives the plan becomes an ADR task (see the
+   frostyard-write-adr skill).
 
-4. **Draft the task graph** (`plan tasks`). For each task: an id (`t1`,
+4. **Draft the task graph.** For each task: an id (`t1`,
    `t2`, …), a one-line title, the **agent who owns the repository**, the
    repository, 1 to 8 acceptance lines, and its deps. Rules that make a
    graph deliverable:
@@ -70,8 +64,8 @@ evidence; and the whole-plan verification passed.
      - a **release-observation task** with no pull request, depending on
        the preparation task. Its acceptance line is the published release
        ("Brian tagged vX.Y.Z; the release workflow is green"). Its agent
-       asks Brian to tag, then records the release URL and the run URL with
-       `plan nochange` once the release exists.
+       asks Brian to tag, then records the release URL and the run URL in
+       the plan once the release exists.
 
      Every consumer that pins the version depends on the observation task.
      A merge alone never satisfies a consumer that pins a version.
@@ -91,29 +85,29 @@ evidence; and the whole-plan verification passed.
    task bigger than one pull request? A task given to an agent who does not
    own its repository? A cycle? Fix what you find.
 
-6. **Ready, then approval.** `plan ready` moves the plan to review only when
-   nothing is open: no open ask, no answered ask left unwritten, no open
-   comment, no running consult, and a valid draft graph for the current
-   revision. Brian approves the exact revision and graph on the Desk page,
-   or sends it back. Nothing is delegated before approval.
+6. **Ready, then approval.** Send Brian the exact plan revision and its
+   graph only when every question and review comment is settled in the
+   document, all consultations are complete, and the graph is valid. Do
+   not assign work until Brian approves that revision in writing.
 
-7. **Delivery.** Odrade delegates each ready task (its deps done) to its
-   agent, one task thread each. A task is done when its pull request merges,
-   or when its agent records "no change" with evidence (`plan nochange`:
-   the files, lines, commands and output that show the code already meets
-   the acceptance). A task thread with a second pull request is flagged.
+7. **Delivery.** The lead assigns tasks to their owners once their
+   dependencies are done. Record the merged pull request for each task,
+   or record "no change" with the files, lines, commands, and output that
+   show the acceptance criteria are already met. Keep each task to one
+   pull request.
 
-8. **Scope change.** When a task discovers that the approved plan is wrong,
-   its agent calls `plan revise` with why and the tasks it stops; the plan
-   returns to drafting. Done tasks carry into the new graph only when their
-   id, agent, repository, acceptance lines and deps are unchanged.
+8. **Scope change.** When a task finds that the approved plan is wrong,
+   record the reason and which tasks must stop. Revise the plan and get
+   Brian's written approval before resuming affected work. Completed
+   tasks carry over only if their ids, owners, acceptance criteria, and
+   dependencies are unchanged.
 
 9. **Whole-plan verification.** When every task is done, the lead runs a
    cross-review of the whole set against the approved revision and every
    task's acceptance lines. Choose a reviewer from a different model family
    than the coders'. Run 1 review and at most 3 re-reviews, then record the
-   result with `plan verify`, one entry per task. A failed task returns to
-   ready for a repair task; a pass closes the plan.
+   result in the plan, one entry per task. A failed task returns for repair;
+   a pass closes the plan.
 
 ## Pitfalls
 
@@ -122,10 +116,10 @@ evidence; and the whole-plan verification passed.
 - **A version-consumer edge with no release-observation task:** the
   consumer either waits for a tag nobody planned, or, if it depends only on
   the preparation PR, starts before the release exists.
-- **A decision buried in prose.** If Brian has to choose, it is an ask,
-  anchored to its section, with options.
-- **An answer not written back.** The gate counts it as open until a write
-  names the ask at its current generation.
+- **A decision buried in prose.** If Brian has to choose, pose a question
+  with options in the relevant section.
+- **An answer not written back.** Treat the question as open until the
+  answer is in the plan.
 - **Skipping the interview** and generating the plan in one shot: the gaps
   it fills (non-goals, version boundaries, risky seams) come back as stalled
   tasks later.
