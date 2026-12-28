@@ -69,10 +69,10 @@ each add a record add 2 different files, so they do not conflict.
 ## The retired single file
 
 Before ADR-0081, the records were the lines of 1 file,
-`.memory/corrections.jsonl`. Every repository that had it moved its lines
-into this folder by 2026-11-13; the old file does not come back. A branch from
-before the move that still adds lines to the old file merges `main` and
-runs `scripts/migrate-corrections.mjs --pr <N>` (below).
+`.memory/corrections.jsonl`. Core moved those lines into this folder.
+Do not bring back the old file. The
+[one-time migration script](https://github.com/frostyard/core/blob/dc9b90bfd65d05fabce20c5ac5402f19bd73b73f/scripts/migrate-corrections.mjs)
+is kept in Git history.
 
 ## Tools
 
@@ -83,13 +83,8 @@ runs `scripts/migrate-corrections.mjs --pr <N>` (below).
 - `scripts/new-correction.mjs --root . --date YYYY-MM-DD --slug pr-412-cache-key --scope … --correction … --evidence … [--promoted-to PATH]`
   writes 1 record file in canonical form. Its use is optional: the validator
   checks a file written by hand the same way.
-- `scripts/migrate-corrections.mjs --root .` made the move: line `N`
-  became `<date>-legacy-<NNNN>.json`, and the old file was deleted. A
-  branch that still adds lines to the old file merges `main`, keeps its own
-  version of the old file, and runs it with `--pr <N>`: its new lines
-  become `<date>-pr-<N>-<k>.json` files.
 - `scripts/corrections-report.mjs` is the weekly promotion report for local
   checkouts ([quality loop](../docs/design/quality-loop.md), Learn station);
-  it reads both forms (old commits keep the old file), and
+  it also reads the old form for historical commits, and
   `--ref origin/main` reads them at that ref, once per clone, not in the
   working trees.
