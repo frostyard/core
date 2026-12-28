@@ -61,3 +61,7 @@ manifest-last, followed by an explicit CDN purge.
   [ADR-0010](0010-publish-packages-via-repogen-to-r2.md)
 - Superseded in part by: [ADR-0055](0055-publish-debian-packages-through-the-apt-publisher.md)
   (Debian namespace)
+- Later native A/B policy: [ADR-0047](0047-retire-nbc-on-a-proportional-fast-path.md) ends
+  routine native A/B publication; [ADR-0052](0052-remove-nbc-artifact-retention-gates.md) removes
+  the native A/B retention gates. Neither retires the live Firn bootc ISO
+  or its URL namespace.

@@ -89,6 +89,9 @@ recovery check. Archive remains a separately approved GitHub action.
   [Plan 0006](https://github.com/frostyard/core/blob/6de77557eca347d80132e588afa0f0062dda5aa5/docs/plans/0006-nbc-retirement-and-debian-suite-migration-fast-path.md)
 - Current NBC archive sequence:
   [Plan 0008](../plans/0008-post-nbc-bootc-only-transition.md)
+- Ends native A/B support described by the transport contract in
+  [ADR-0005](0005-native-ab-marker-and-update-state-files.md) and ends routine
+  native A/B publication under [ADR-0009](0009-single-artifact-origin-repository-frostyard-org.md).
 - Builds on:
   [ADR-0027](0027-retire-fisherman-superseded-by-firn.md),
   [ADR-0028](0028-retire-snosi-install-superseded-by-firn.md), and

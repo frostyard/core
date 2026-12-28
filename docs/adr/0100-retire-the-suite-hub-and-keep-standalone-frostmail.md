@@ -1,6 +1,6 @@
 # 0100 — Retire the suite hub and keep standalone Frostmail
 
-- **Status:** Proposed (amends ADR-0058 and ADR-0062 in part)
+- **Status:** Accepted (amends ADR-0058 and ADR-0062 in part)
 - **Date:** 2026-12-24
 
 ## Context
