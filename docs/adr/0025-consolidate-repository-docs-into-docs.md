@@ -36,7 +36,7 @@ surfaced many repo-local decisions with no home to be recorded in.
   them; exact paths, commands, constants; name the test or guard that
   enforces each pinned fact.
 - **Legacy `yeti/`/`cairn/` trees fold into the shape** via the
-  [frostyard-repo-docs skill](../../.agents/skills/frostyard-repo-docs/SKILL.md):
+  [frostyard-repo-docs skill (historical)](https://github.com/frostyard/core/blob/dc9b90bfd65d05fabce20c5ac5402f19bd73b73f/.agents/skills/frostyard-repo-docs/SKILL.md#step-0--scaffold-and-migrate-once-per-repo):
   `OVERVIEW.md` → `docs/design/overview.md` (the living how-it-fits doc),
   contract/reference docs → `docs/specs/`, learnings folded in or moved to
   the inbox — updating every reference (instruction files, coverage

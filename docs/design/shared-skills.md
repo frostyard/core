@@ -80,7 +80,7 @@ The skills sync delivers them, with
 | `golang-concurrency` | Goroutines, channels and sync primitives |
 | `golang-context` | `context.Context` propagation; SDK methods take a context |
 | `golang-testing` | Table-driven tests, fuzzing, coverage |
-| `golang-stretchr-testify` | testify in pilothouse (direct dependency) |
+| `golang-stretchr-testify` | Testify where it is a direct dependency |
 | `golang-lint` | golangci-lint use and `nolint` rules |
 | `golang-modernize` | Current Go idioms (`frostyard-go-repo` asks for them) |
 | `golang-safety` | Nil, aliasing and conversion bugs |

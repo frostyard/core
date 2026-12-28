@@ -28,7 +28,7 @@ layout and its reasons are in frostyard/core:
   pointed at the manual.
 - **An existing site stays as it is**: a site that another generator
   builds, or that is in another path, is not moved only for its layout.
-- **Libraries need no site**: clix, std and snowkit use pkg.go.dev only.
+- **Libraries need no site**: clix and std use pkg.go.dev only.
 - **frostyard.org stays an Astro site.** It links to each tool site, or
   holds the tool's full guide.
 - **frostyard/lab's Astro QA dashboard is exempt.**

@@ -151,7 +151,7 @@ records the sweep would cite.
   | hotedge, Logomenu, incus | all | forks that follow their upstream |
   | frostyard-org | B3, B8, B9, B11 | a website, not a tool; it links to tool sites |
   | homebrew-tap | B3, B8, B9, B11 | Homebrew formulae only |
-  | clix, std, snowkit | B9 | libraries: pkg.go.dev documents them |
+  | clix, std | B9 | libraries: pkg.go.dev documents them |
   | lab | B9 | its Astro site is a QA dashboard, not tool documentation |
   | snosi | B9 | OS images, not a tool: frostyard.org documents the images and their sysexts ([ADR-0080](../adr/0080-document-the-snosi-images-on-frostyard-org.md)) |
   | caddyscope | B18 | no owner; inactive |
@@ -161,28 +161,26 @@ records the sweep would cite.
   frostyard/frostyard-ai (archived on 2026-11-09) are out of scope.
 
 - Row B19 outside the baseline: ADR-0083 also holds the bketelsen
-  repositories fleet, trimlights, truenas-mcp, pi-pocket-team,
-  pi-pocket-dune and agentic-template to row B19. The sweep does not read
-  them; their owners run `npm ci` first in a core checkout, then
-  `node scripts/check-fleet-conventions.mjs bketelsen/<repo>`.
+  repositories fleet, trimlights, truenas-mcp and agentic-template to row
+  B19. The sweep does not read them; their owners run `npm ci` first in a
+  core checkout, then `node scripts/check-fleet-conventions.mjs bketelsen/<repo>`.
 
 - Row B18 outside the baseline: ADR-0076 also holds the bketelsen
-  repositories fleet, trimlights, truenas-mcp, pi-pocket-team,
-  pi-pocket-dune and agentic-template, and incus, to required status
-  checks. The sweep does not read them; a survey with
-  `node scripts/required-checks-survey.mjs` every 30 days does. ADR-0076
+  repositories fleet, trimlights, truenas-mcp and agentic-template, and
+  incus, to required status checks. The sweep does not read them; a survey
+  with `node scripts/required-checks-survey.mjs` every 30 days does. ADR-0076
   exempts these repositories from required status checks:
 
   | Repository | Why |
   | --- | --- |
   | frostyard/hotedge, frostyard/Logomenu | GNOME Shell extension forks; no CI job on pull requests, 2 and 3 merged pull requests |
-  | bketelsen/pi-pocket | a fork that tracks its upstream; no CI job on pull requests, 3 merged pull requests |
   | frostyard/caddyscope | no owner; inactive |
   | bketelsen/homewiki | commits go straight to `main`; no pull requests to gate |
 
-  ADR-0076 also exempts frostyard/frostyard-ai. It is archived since
-  2026-11-09, so it takes no pull requests, and it is outside the sweep
-  and the 30-day survey.
+  The archived repositories `pi-pocket-team` and `pi-pocket-dune` were
+  named by ADR-0076 and ADR-0083; neither takes pull requests. The archived
+  `bketelsen/pi-pocket` and `frostyard/frostyard-ai` exemptions are historical.
+  These repositories are outside the current sweep and survey.
 
 - The release and deploy part of B6 applies only to a repository that
   releases or deploys; B8 and B11 only

@@ -74,9 +74,9 @@ Start from .agents/skills/TEMPLATE/SKILL.md. -->
   ([ADR-0040](docs/adr/0040-publish-the-repository-settings-contract.md),
   [ADR-0042](docs/adr/0042-adopt-a-merge-queue-on-the-default-branch.md),
   [enrollment spec](docs/specs/organization-repository-enrollment.md)).
-- **Planning a multi-step or multi-repo project (a Desk plan thread)** →
+- **Planning a multi-step or multi-repo project** →
   [.agents/skills/frostyard-plan-project/SKILL.md](.agents/skills/frostyard-plan-project/SKILL.md)
-  — socratic interview first, decisions as asks anchored to plan sections,
+  — socratic interview first, decisions recorded in their plan sections,
   a task graph of one-PR tasks with evidence-shaped acceptance and release
   tasks at version boundaries, Brian's approval of one revision, then
   delivery and a whole-plan verification.
@@ -108,8 +108,7 @@ Start from .agents/skills/TEMPLATE/SKILL.md. -->
   ([ADR-0051](docs/adr/0051-adrs-state-facts-not-process.md)), two-way
   links, index line, link-only maintenance
   ([ADR-0033](docs/adr/0033-link-maintenance-in-immutable-adrs.md)).
-- **Scaffolding or updating a repo's docs/ tree, or retiring a legacy
-  `yeti/`/`cairn/` tree** →
+- **Scaffolding or updating a repo's docs/ tree** →
   [.agents/skills/frostyard-repo-docs/SKILL.md](.agents/skills/frostyard-repo-docs/SKILL.md)
   — core's four-category shape (adr/design/specs/plans) in every repo,
   agent-maintained

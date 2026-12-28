@@ -78,3 +78,5 @@ installer.
 - Source: retired snosi-install, recorded in firn's
   [`NOTICE`](https://github.com/frostyard/firn/blob/main/NOTICE) (snosi `shared/native-installer`)
 - Related: [ADR-0027](0027-retire-fisherman-superseded-by-firn.md) (retires the bootc installer)
+- Superseded in part by: [ADR-0047](0047-retire-nbc-on-a-proportional-fast-path.md) (native A/B
+  support ended; the retirement of `snosi-install` stands)

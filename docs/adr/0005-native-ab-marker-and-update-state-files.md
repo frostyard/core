@@ -50,3 +50,5 @@ composefs hosts.
   [chairlift `internal/sysupdate`](https://github.com/frostyard/chairlift/tree/main/internal/sysupdate)
 - Builds on: [ADR-0004](0004-product-namespaced-filesystem-tiers.md)
 - Related: [ADR-0015](0015-os-release-image-identity.md)
+- Superseded in part by: [ADR-0047](0047-retire-nbc-on-a-proportional-fast-path.md) (native A/B
+  transport support, including its marker and stager; not bootc update state)

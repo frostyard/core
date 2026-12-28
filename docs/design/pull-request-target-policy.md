@@ -45,9 +45,9 @@ so an owner does each step:
 
 1. The organization frostyard: 1 organization policy that allows
    `pull_request_target` only for the 2 caller paths.
-2. The account bketelsen: 1 repository policy in each public repository with
-   a caller (5 repositories). A personal account has no organization
-   policies.
+2. The account bketelsen: 1 repository policy in each active public
+   repository with a caller covered by [step 2](#step-2-the-repository-policies-bketelsen).
+   A personal account has no organization policies.
 3. A test on 1 public repository: the caller runs, and an unrelated
    `pull_request_target` workflow stays blocked.
 
@@ -133,8 +133,9 @@ other trigger.
 ### Step 2: the repository policies (bketelsen)
 
 Web UI, as the account owner, in each repository of this list:
-bketelsen/agentic-template, bketelsen/pi-pocket-dune,
-bketelsen/pi-pocket-team, bketelsen/trimlights, bketelsen/truenas-mcp.
+bketelsen/agentic-template, bketelsen/trimlights, bketelsen/truenas-mcp.
+The archived Pi Pocket repositories in the rollout record below need no
+new policy.
 
 1. GitHub > bketelsen/*repo* > Settings > Actions > Policies > New policy.
 2. Name: `allow pull_request_target for the PR triage caller`.
@@ -342,8 +343,8 @@ gh api -X POST orgs/frostyard/actions/policies \
 }
 EOF
 
-# Step 2, for each of the 5 bketelsen repositories
-for repo in agentic-template pi-pocket-dune pi-pocket-team trimlights truenas-mcp; do
+# Step 2, for the active bketelsen repositories
+for repo in agentic-template trimlights truenas-mcp; do
   gh api -X POST "repos/bketelsen/$repo/actions/policies" \
     -H "X-GitHub-Api-Version: 2026-03-10" --input - <<'EOF'
 {
