@@ -120,6 +120,7 @@ which baseline rows do not apply here.
 - [0099 — Accept corrected wording without a guard](adr/0099-accept-corrected-wording-without-a-guard.md)
 - [0100 — Retire the suite hub and keep standalone Frostmail](adr/0100-retire-the-suite-hub-and-keep-standalone-frostmail.md)
 - [0101 — Support only Debian forky once it is released](adr/0101-support-only-debian-forky-once-it-is-released.md)
+- [0102 — Retire the `ai-fix-requested` issue handoff](adr/0102-retire-the-ai-fix-requested-issue-handoff.md)
 
 ### Design
 

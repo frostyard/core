@@ -65,3 +65,4 @@ itself can carry injected instructions.
   keeps PR-controlled code outside the privileged risk-path labeling job, and
   [ADR-0091](0091-run-no-claude-code-action-in-frostyard-workflows.md), which
   runs no Claude Code action in frostyard workflows
+- Amended in part by: [ADR-0102](0102-retire-the-ai-fix-requested-issue-handoff.md)

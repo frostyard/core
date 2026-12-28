@@ -91,3 +91,4 @@ not a ruleset option but an organization (or repository) setting under
   and [Snowcat ADR-0061](https://github.com/frostyard/snowcat/blob/main/docs/adr/0061-cure-pull-requests-as-bounded-per-head-work.md)
 - Shapes: the per-repository removal issues (one per repository, labelled
   for the fleet's queues where enrolled)
+- Amended in part by: [ADR-0102](0102-retire-the-ai-fix-requested-issue-handoff.md)
