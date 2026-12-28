@@ -23,17 +23,17 @@ or in `docs/` (decisions, designs, specs, plans, runbooks,
 Each README declares 1 kind. The kind sets the sections between the top
 block and `## Develop`.
 
-| Kind | What the repository delivers | Examples (2026-11-06) |
+| Kind | What the repository delivers | Examples |
 | --- | --- | --- |
 | `org` | the org hub or the repository template | core, bketelsen/agentic-template |
 | `image` | operating system images and their sysexts | snosi |
 | `packaging` | packages built from other sources, or a package repository or remote | apt-publisher, bootc-debian, omarchy-apps, flatpak-index, homebrew-tap |
 | `app` | a desktop application with a window (GTK, Tauri, Flatpak) | chairlift, igloo, frostnotes, frostmail |
-| `extension` | an extension to another program (a GNOME Shell extension, a Pi Pocket extension) | bketelsen/pi-pocket-team, bketelsen/pi-pocket-dune |
+| `extension` | an extension to another program (for example, a GNOME Shell extension) | frostyard/hotedge, frostyard/Logomenu |
 | `tool` | a command that people install and run (CLI, TUI, installer, MCP server) | nsl, updex, repogen, firn, intuneme, bketelsen/truenas-mcp |
 | `website` | a website that people read | frostyard-org |
-| `service` | a daemon, worker or web application that runs on a host and serves people over a network | pilothouse, problem-intake, bketelsen/trimlights |
-| `library` | a module that other code imports, with no command | clix, std, snowkit |
+| `service` | a daemon, worker or web application that runs on a host and serves people over a network | problem-intake, bketelsen/trimlights |
+| `library` | a module that other code imports, with no command | clix, std |
 | `infrastructure` | configuration, pipelines, test suites or records for the team's own machines | lab, testsuite, bketelsen/fleet, bketelsen/pi-pocket-config |
 
 **Pick the kind.** Go down the table from `org` to `infrastructure` and take
@@ -120,7 +120,7 @@ sweep checks only the rules R1 to R12.
 
 | Section | Content |
 | --- | --- |
-| `What it does` | At most 8 bullets or table rows, 1 or 2 sentences each, each with a link to the page that tells more. A library lists its packages in a table (snowkit) |
+| `What it does` | At most 8 bullets or table rows, 1 or 2 sentences each, each with a link to the page that tells more. A library lists its packages in a table (std) |
 | `What is here` | A table of the top-level parts: path and what it is, at most 10 rows |
 | `What it publishes` | A table: each package or app, what it is, and where it goes (component, codename, remote) |
 | `What the site covers` | At most 8 bullets with links to the live pages |
