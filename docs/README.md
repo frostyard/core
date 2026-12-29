@@ -122,6 +122,7 @@ which baseline rows do not apply here.
 - [0101 — Support only Debian forky once it is released](adr/0101-support-only-debian-forky-once-it-is-released.md)
 - [0102 — Retire the `ai-fix-requested` issue handoff](adr/0102-retire-the-ai-fix-requested-issue-handoff.md)
 - [0103 — Gate the last Frostnotes listing change](adr/0103-gate-the-last-frostnotes-listing-change.md)
+- [0104 — Write release notes for numbered releases](adr/0104-write-release-notes-for-numbered-releases.md)
 
 ### Design
 

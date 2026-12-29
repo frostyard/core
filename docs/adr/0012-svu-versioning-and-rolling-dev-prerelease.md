@@ -61,3 +61,4 @@ constraints on snapshot versions (must begin with a digit).
 - Builds on: [ADR-0011](0011-frostyard-prefixed-package-names.md)
 - Refined by: [ADR-0034](0034-cancel-stale-rolling-dev-releases.md)
 - Amended by: [ADR-0053](0053-name-the-svu-config-svu-yml.md) (config filename)
+- Related: [ADR-0104](./0104-write-release-notes-for-numbered-releases.md) (written notes for numbered releases)

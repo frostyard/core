@@ -33,6 +33,15 @@ Merged doesn't mean released, and passing checks don't prove that something work
 - If the answer is no, we'll say why. If we build on your work, we'll credit you.
 - **Report security problems privately** using the project’s security policy, never in a public issue.
 
+## Release notes
+
+If your change affects someone using a project that already has a
+`changelog.d/` directory, add a short note there. Say what that person will
+notice, in plain words. Include changes to how the program is packaged or
+installed; skip changes that only touch docs, tests, or CI. The check is
+advisory, not required. Read the project's `changelog.d/README.md` for the
+file format and [ADR-0104](docs/adr/0104-write-release-notes-for-numbered-releases.md) for the release rule.
+
 ## When no maintainer is available
 
 Drafting and review can continue. Merges and releases wait. Nobody inherits authority by default.
