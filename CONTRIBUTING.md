@@ -35,8 +35,8 @@ Merged doesn't mean released, and passing checks don't prove that something work
 
 ## Release notes
 
-If your change affects someone using a project with numbered releases,
-add a short note in its `changelog.d/` directory. Say what that person will
+If your change affects someone using a project that already has a
+`changelog.d/` directory, add a short note there. Say what that person will
 notice, in plain words. Include changes to how the program is packaged or
 installed; skip changes that only touch docs, tests, or CI. The check is
 advisory, not required. Read the project's `changelog.d/README.md` for the
