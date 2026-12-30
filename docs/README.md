@@ -92,7 +92,7 @@ which baseline rows do not apply here.
 - [0071 — Hold every code repository to one baseline](adr/0071-hold-every-code-repository-to-one-baseline.md)
 - [0072 — Write every README to one standard](adr/0072-write-every-readme-to-one-standard.md)
 - [0073 — Let CI run the `make ci` targets as separate jobs](adr/0073-let-ci-run-the-make-ci-targets-as-separate-jobs.md)
-- [0074 — Publish verified fault records as public issues in the owner repository](adr/0074-publish-verified-fault-records-as-public-issues.md)
+- [0074 — Publish verified fault records as public issues in the owner repository](adr/0074-publish-verified-fault-records-as-public-issues.md) *(superseded by [0105](adr/0105-retire-automated-public-issues-from-problem-reports.md))*
 - [0075 — Group Dependabot updates and sync skills once a day](adr/0075-batch-routine-pull-requests.md)
 - [0076 — Require status checks on every default branch](adr/0076-require-status-checks-on-every-default-branch.md)
 - [0077 — Bind `ready-for-human` to the head commit](adr/0077-bind-ready-for-human-to-the-head-commit.md)
@@ -123,6 +123,7 @@ which baseline rows do not apply here.
 - [0102 — Retire the `ai-fix-requested` issue handoff](adr/0102-retire-the-ai-fix-requested-issue-handoff.md)
 - [0103 — Gate the last Frostnotes listing change](adr/0103-gate-the-last-frostnotes-listing-change.md)
 - [0104 — Write release notes for numbered releases](adr/0104-write-release-notes-for-numbered-releases.md)
+- [0105 — Retire automated public issues from problem reports](adr/0105-retire-automated-public-issues-from-problem-reports.md)
 
 ### Design
 
