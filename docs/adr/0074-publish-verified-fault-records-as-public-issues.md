@@ -1,6 +1,6 @@
 # 0074 — Publish verified fault records as public issues in the owner repository
 
-- **Status:** Accepted; amends [ADR-0069](0069-report-problems-local-first-opt-in-with-one-sender-per-host.md) in part
+- **Status:** Superseded by [ADR-0105](0105-retire-automated-public-issues-from-problem-reports.md)
 - **Date:** 2026-11-06
 
 ## Context
@@ -154,8 +154,8 @@ a fault issue is not a report and holds no value that only a report proves.
 
 - Shapes: [spec: problem report](../specs/problem-report.md),
   [design: problem reports](../design/problem-reports.md),
-  frostyard/problem-intake `docs/specs/triage.md`, the frostyard.org privacy
-  page section `public-bug-reports`
+  [historical problem-intake triage spec](https://github.com/frostyard/problem-intake/blob/62ce7bbde76e4dc93690668c1d13ae8790bf9a0a/docs/specs/triage.md),
+  the frostyard.org privacy page section `public-bug-reports`
 - Amends in part: [ADR-0069](0069-report-problems-local-first-opt-in-with-one-sender-per-host.md)
 - Builds on: [ADR-0006](0006-os-artifact-versions-are-utc-timestamps.md),
   [ADR-0016](0016-reverse-dns-org-frostyard-identifiers.md),
