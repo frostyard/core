@@ -23,7 +23,7 @@
     "sync:risk-paths-workflow": "node scripts/sync-risk-paths-workflow.mjs"
   },
   "dependencies": {
-    "ajv": "8.20.0",
+    "ajv": "8.21.0",
     "jsonc-parser": "3.3.1",
     "yaml": "2.9.1"
   }
